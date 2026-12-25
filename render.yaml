@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: jet-engine-failure-predictor-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: MODEL_DIR
+        value: models
+      - key: REPORTS_DIR
+        value: outputs/reports
+      - key: DATA_DIR
+        value: data/processed
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://.*\.vercel\.app$
+      - key: CORS_ORIGINS
+        value: http://localhost:3000,http://127.0.0.1:3000

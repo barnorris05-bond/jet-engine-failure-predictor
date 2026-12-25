@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Environment and tool state
+.env
+.env.local
+.freebuff/
+
+# Raw NASA C-MAPSS downloads and large intermediate parquet tables are reproducible
+# via `python -m src.ingest_cmapss` and `python -m src.train`.
+data/raw/*.txt
+data/raw/*.pdf
+data/processed/*.parquet
+data/processed/*.part
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.vercel/
+frontend/.env.local
+frontend/tsconfig.tsbuildinfo

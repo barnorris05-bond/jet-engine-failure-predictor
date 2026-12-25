@@ -1,0 +1,1034 @@
+{
+  "subset": "FD001",
+  "model_name": "lightgbm",
+  "model_version": "lightgbm-FD001-1.0.0-unknown",
+  "base_value": 86.8314,
+  "sample_size": 4000,
+  "method": "TreeSHAP (exact path-dependent tree contributions), aggregated to physical sensor channels",
+  "sensor_importance": [
+    {
+      "sensor_key": "s_11",
+      "label": "Ps30",
+      "name": "Static pressure at HPC outlet (Ps30)",
+      "subsystem": "High-Pressure Compressor",
+      "group": "HPC",
+      "mean_abs_shap": 10.13252,
+      "share": 0.18301
+    },
+    {
+      "sensor_key": "s_4",
+      "label": "T50",
+      "name": "Total temperature at LPT outlet (T50)",
+      "subsystem": "Low-Pressure Turbine",
+      "group": "LPT",
+      "mean_abs_shap": 8.58777,
+      "share": 0.15511
+    },
+    {
+      "sensor_key": "s_12",
+      "label": "phi",
+      "name": "Ratio of fuel flow to Ps30 (phi)",
+      "subsystem": "Combustor / Fuel",
+      "group": "Fuel & Bleed",
+      "mean_abs_shap": 4.23675,
+      "share": 0.07652
+    },
+    {
+      "sensor_key": "s_15",
+      "label": "BPR",
+      "name": "Bypass ratio (BPR)",
+      "subsystem": "Bypass Duct",
+      "group": "Fan & Core",
+      "mean_abs_shap": 3.58767,
+      "share": 0.0648
+    },
+    {
+      "sensor_key": "s_14",
+      "label": "NRc",
+      "name": "Corrected core speed (NRc)",
+      "subsystem": "Core",
+      "group": "Fan & Core",
+      "mean_abs_shap": 3.58371,
+      "share": 0.06473
+    },
+    {
+      "sensor_key": "s_3",
+      "label": "T30",
+      "name": "Total temperature at HPC outlet (T30)",
+      "subsystem": "High-Pressure Compressor",
+      "group": "HPC",
+      "mean_abs_shap": 3.50134,
+      "share": 0.06324
+    },
+    {
+      "sensor_key": "s_9",
+      "label": "Nc",
+      "name": "Physical core speed (Nc)",
+      "subsystem": "Core",
+      "group": "Fan & Core",
+      "mean_abs_shap": 3.38079,
+      "share": 0.06106
+    },
+    {
+      "sensor_key": "s_8",
+      "label": "Nf",
+      "name": "Physical fan speed (Nf)",
+      "subsystem": "Fan",
+      "group": "Fan & Core",
+      "mean_abs_shap": 3.23943,
+      "share": 0.05851
+    },
+    {
+      "sensor_key": "s_2",
+      "label": "T24",
+      "name": "Total temperature at LPC outlet (T24)",
+      "subsystem": "Low-Pressure Compressor",
+      "group": "Fan & Core",
+      "mean_abs_shap": 3.14285,
+      "share": 0.05677
+    },
+    {
+      "sensor_key": "s_13",
+      "label": "NRf",
+      "name": "Corrected fan speed (NRf)",
+      "subsystem": "Fan",
+      "group": "Fan & Core",
+      "mean_abs_shap": 3.01649,
+      "share": 0.05448
+    },
+    {
+      "sensor_key": "s_21",
+      "label": "W32",
+      "name": "LPT coolant bleed (W32)",
+      "subsystem": "Low-Pressure Turbine",
+      "group": "LPT",
+      "mean_abs_shap": 2.42844,
+      "share": 0.04386
+    },
+    {
+      "sensor_key": "s_20",
+      "label": "W31",
+      "name": "HPT coolant bleed (W31)",
+      "subsystem": "High-Pressure Turbine",
+      "group": "LPT",
+      "mean_abs_shap": 2.2185,
+      "share": 0.04007
+    },
+    {
+      "sensor_key": "s_17",
+      "label": "htBleed",
+      "name": "Bleed enthalpy (htBleed)",
+      "subsystem": "Bleed System",
+      "group": "Fuel & Bleed",
+      "mean_abs_shap": 2.16968,
+      "share": 0.03919
+    },
+    {
+      "sensor_key": "s_7",
+      "label": "P30",
+      "name": "Total pressure at HPC outlet (P30)",
+      "subsystem": "High-Pressure Compressor",
+      "group": "HPC",
+      "mean_abs_shap": 2.13965,
+      "share": 0.03865
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "s_11_delta",
+      "sensor_key": "s_11",
+      "stat": "delta",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 6.8534
+    },
+    {
+      "feature": "s_4_mean_5",
+      "sensor_key": "s_4",
+      "stat": "mean_5",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 4.9338
+    },
+    {
+      "feature": "s_3_mean_15",
+      "sensor_key": "s_3",
+      "stat": "mean_15",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 2.65099
+    },
+    {
+      "feature": "s_12_delta",
+      "sensor_key": "s_12",
+      "stat": "delta",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 2.64908
+    },
+    {
+      "feature": "s_14_delta",
+      "sensor_key": "s_14",
+      "stat": "delta",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 1.8143
+    },
+    {
+      "feature": "s_9_delta",
+      "sensor_key": "s_9",
+      "stat": "delta",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 1.67037
+    },
+    {
+      "feature": "s_13_delta",
+      "sensor_key": "s_13",
+      "stat": "delta",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 1.65275
+    },
+    {
+      "feature": "s_4_mean_15",
+      "sensor_key": "s_4",
+      "stat": "mean_15",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 1.65258
+    },
+    {
+      "feature": "s_8_delta",
+      "sensor_key": "s_8",
+      "stat": "delta",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 1.56366
+    },
+    {
+      "feature": "s_4_delta",
+      "sensor_key": "s_4",
+      "stat": "delta",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 1.48252
+    },
+    {
+      "feature": "s_11_mean_5",
+      "sensor_key": "s_11",
+      "stat": "mean_5",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 1.46449
+    },
+    {
+      "feature": "s_2_mean_15",
+      "sensor_key": "s_2",
+      "stat": "mean_15",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 1.17564
+    },
+    {
+      "feature": "s_15_delta",
+      "sensor_key": "s_15",
+      "stat": "delta",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 1.16408
+    },
+    {
+      "feature": "s_2_mean_5",
+      "sensor_key": "s_2",
+      "stat": "mean_5",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 1.13867
+    },
+    {
+      "feature": "s_15_mean_5",
+      "sensor_key": "s_15",
+      "stat": "mean_5",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 1.11848
+    },
+    {
+      "feature": "s_21_delta",
+      "sensor_key": "s_21",
+      "stat": "delta",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.96953
+    },
+    {
+      "feature": "s_20_mean_15",
+      "sensor_key": "s_20",
+      "stat": "mean_15",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.90388
+    },
+    {
+      "feature": "s_11_z",
+      "sensor_key": "s_11",
+      "stat": "z",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.88879
+    },
+    {
+      "feature": "s_17_mean_15",
+      "sensor_key": "s_17",
+      "stat": "mean_15",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.81965
+    },
+    {
+      "feature": "s_7_delta",
+      "sensor_key": "s_7",
+      "stat": "delta",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.80854
+    },
+    {
+      "feature": "s_14_mean_30",
+      "sensor_key": "s_14",
+      "stat": "mean_30",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.74134
+    },
+    {
+      "feature": "s_15_mean_15",
+      "sensor_key": "s_15",
+      "stat": "mean_15",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 0.69994
+    },
+    {
+      "feature": "s_7_mean_15",
+      "sensor_key": "s_7",
+      "stat": "mean_15",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.68387
+    },
+    {
+      "feature": "s_17_delta",
+      "sensor_key": "s_17",
+      "stat": "delta",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.67829
+    },
+    {
+      "feature": "s_11_mean_15",
+      "sensor_key": "s_11",
+      "stat": "mean_15",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.61412
+    },
+    {
+      "feature": "s_20_delta",
+      "sensor_key": "s_20",
+      "stat": "delta",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.58305
+    },
+    {
+      "feature": "s_21_mean_15",
+      "sensor_key": "s_21",
+      "stat": "mean_15",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.54183
+    },
+    {
+      "feature": "s_9_std_15",
+      "sensor_key": "s_9",
+      "stat": "std_15",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.43645
+    },
+    {
+      "feature": "s_8_mean_30",
+      "sensor_key": "s_8",
+      "stat": "mean_30",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.43316
+    },
+    {
+      "feature": "s_12_z",
+      "sensor_key": "s_12",
+      "stat": "z",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 0.43152
+    },
+    {
+      "feature": "s_13_z",
+      "sensor_key": "s_13",
+      "stat": "z",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.41249
+    },
+    {
+      "feature": "s_8_z",
+      "sensor_key": "s_8",
+      "stat": "z",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.40736
+    },
+    {
+      "feature": "s_12_mean_30",
+      "sensor_key": "s_12",
+      "stat": "mean_30",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 0.39874
+    },
+    {
+      "feature": "s_8_mean_15",
+      "sensor_key": "s_8",
+      "stat": "mean_15",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.39772
+    },
+    {
+      "feature": "s_9_mean_30",
+      "sensor_key": "s_9",
+      "stat": "mean_30",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.38718
+    },
+    {
+      "feature": "s_13_mean_15",
+      "sensor_key": "s_13",
+      "stat": "mean_15",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.36031
+    },
+    {
+      "feature": "s_3_mean_5",
+      "sensor_key": "s_3",
+      "stat": "mean_5",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.35533
+    },
+    {
+      "feature": "s_9_mean_15",
+      "sensor_key": "s_9",
+      "stat": "mean_15",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.34197
+    },
+    {
+      "feature": "s_21_mean_5",
+      "sensor_key": "s_21",
+      "stat": "mean_5",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.33207
+    },
+    {
+      "feature": "s_20_mean_30",
+      "sensor_key": "s_20",
+      "stat": "mean_30",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.32187
+    },
+    {
+      "feature": "s_9_mean_5",
+      "sensor_key": "s_9",
+      "stat": "mean_5",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.31058
+    },
+    {
+      "feature": "s_2_delta",
+      "sensor_key": "s_2",
+      "stat": "delta",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 0.30583
+    },
+    {
+      "feature": "s_2_mean_30",
+      "sensor_key": "s_2",
+      "stat": "mean_30",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 0.29323
+    },
+    {
+      "feature": "s_14_mean_15",
+      "sensor_key": "s_14",
+      "stat": "mean_15",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.29303
+    },
+    {
+      "feature": "s_15_mean_30",
+      "sensor_key": "s_15",
+      "stat": "mean_30",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 0.2645
+    },
+    {
+      "feature": "s_3_mean_30",
+      "sensor_key": "s_3",
+      "stat": "mean_30",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.25794
+    },
+    {
+      "feature": "s_13_mean_30",
+      "sensor_key": "s_13",
+      "stat": "mean_30",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.25
+    },
+    {
+      "feature": "s_14_std_15",
+      "sensor_key": "s_14",
+      "stat": "std_15",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.24087
+    },
+    {
+      "feature": "s_21_z",
+      "sensor_key": "s_21",
+      "stat": "z",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.2247
+    },
+    {
+      "feature": "s_12_mean_5",
+      "sensor_key": "s_12",
+      "stat": "mean_5",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 0.21549
+    },
+    {
+      "feature": "s_17_mean_30",
+      "sensor_key": "s_17",
+      "stat": "mean_30",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.21205
+    },
+    {
+      "feature": "s_14_mean_5",
+      "sensor_key": "s_14",
+      "stat": "mean_5",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.2109
+    },
+    {
+      "feature": "s_4_z",
+      "sensor_key": "s_4",
+      "stat": "z",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.20792
+    },
+    {
+      "feature": "s_20_mean_5",
+      "sensor_key": "s_20",
+      "stat": "mean_5",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.20415
+    },
+    {
+      "feature": "s_8_mean_5",
+      "sensor_key": "s_8",
+      "stat": "mean_5",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.20366
+    },
+    {
+      "feature": "s_12_mean_15",
+      "sensor_key": "s_12",
+      "stat": "mean_15",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 0.20215
+    },
+    {
+      "feature": "s_7_mean_5",
+      "sensor_key": "s_7",
+      "stat": "mean_5",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.20072
+    },
+    {
+      "feature": "s_9_slope_15",
+      "sensor_key": "s_9",
+      "stat": "slope_15",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.17719
+    },
+    {
+      "feature": "s_7_mean_30",
+      "sensor_key": "s_7",
+      "stat": "mean_30",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.17432
+    },
+    {
+      "feature": "s_12_std_15",
+      "sensor_key": "s_12",
+      "stat": "std_15",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 0.17159
+    },
+    {
+      "feature": "s_15_z",
+      "sensor_key": "s_15",
+      "stat": "z",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 0.16811
+    },
+    {
+      "feature": "s_21_mean_30",
+      "sensor_key": "s_21",
+      "stat": "mean_30",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.16655
+    },
+    {
+      "feature": "s_13_mean_5",
+      "sensor_key": "s_13",
+      "stat": "mean_5",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.1663
+    },
+    {
+      "feature": "s_11_mean_30",
+      "sensor_key": "s_11",
+      "stat": "mean_30",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.16363
+    },
+    {
+      "feature": "s_17_std_15",
+      "sensor_key": "s_17",
+      "stat": "std_15",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.15125
+    },
+    {
+      "feature": "s_17_mean_5",
+      "sensor_key": "s_17",
+      "stat": "mean_5",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.14707
+    },
+    {
+      "feature": "s_4_mean_30",
+      "sensor_key": "s_4",
+      "stat": "mean_30",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.14483
+    },
+    {
+      "feature": "s_12_slope_15",
+      "sensor_key": "s_12",
+      "stat": "slope_15",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 0.14122
+    },
+    {
+      "feature": "s_15_std_15",
+      "sensor_key": "s_15",
+      "stat": "std_15",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 0.14004
+    },
+    {
+      "feature": "s_14_slope_15",
+      "sensor_key": "s_14",
+      "stat": "slope_15",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.13786
+    },
+    {
+      "feature": "s_21_std_15",
+      "sensor_key": "s_21",
+      "stat": "std_15",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.11791
+    },
+    {
+      "feature": "s_8_slope_15",
+      "sensor_key": "s_8",
+      "stat": "slope_15",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.11547
+    },
+    {
+      "feature": "s_4_std_15",
+      "sensor_key": "s_4",
+      "stat": "std_15",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.115
+    },
+    {
+      "feature": "s_7_std_15",
+      "sensor_key": "s_7",
+      "stat": "std_15",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.11424
+    },
+    {
+      "feature": "s_20_z",
+      "sensor_key": "s_20",
+      "stat": "z",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.11266
+    },
+    {
+      "feature": "s_2_std_15",
+      "sensor_key": "s_2",
+      "stat": "std_15",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 0.10616
+    },
+    {
+      "feature": "s_17_z",
+      "sensor_key": "s_17",
+      "stat": "z",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.10036
+    },
+    {
+      "feature": "s_13_slope_15",
+      "sensor_key": "s_13",
+      "stat": "slope_15",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.09789
+    },
+    {
+      "feature": "s_7_slope_15",
+      "sensor_key": "s_7",
+      "stat": "slope_15",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.09779
+    },
+    {
+      "feature": "s_8_std_15",
+      "sensor_key": "s_8",
+      "stat": "std_15",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.09478
+    },
+    {
+      "feature": "s_3_std_15",
+      "sensor_key": "s_3",
+      "stat": "std_15",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.09392
+    },
+    {
+      "feature": "s_2_slope_15",
+      "sensor_key": "s_2",
+      "stat": "slope_15",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 0.07913
+    },
+    {
+      "feature": "s_3_slope_15",
+      "sensor_key": "s_3",
+      "stat": "slope_15",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.07848
+    },
+    {
+      "feature": "s_14_z",
+      "sensor_key": "s_14",
+      "stat": "z",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.07373
+    },
+    {
+      "feature": "s_14_std_5",
+      "sensor_key": "s_14",
+      "stat": "std_5",
+      "label": "NRc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.07168
+    },
+    {
+      "feature": "s_21_slope_15",
+      "sensor_key": "s_21",
+      "stat": "slope_15",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.05885
+    },
+    {
+      "feature": "s_11_slope_15",
+      "sensor_key": "s_11",
+      "stat": "slope_15",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.0572
+    },
+    {
+      "feature": "s_13_std_15",
+      "sensor_key": "s_13",
+      "stat": "std_15",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.04882
+    },
+    {
+      "feature": "s_20_slope_15",
+      "sensor_key": "s_20",
+      "stat": "slope_15",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.04882
+    },
+    {
+      "feature": "s_3_delta",
+      "sensor_key": "s_3",
+      "stat": "delta",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.04856
+    },
+    {
+      "feature": "s_11_std_5",
+      "sensor_key": "s_11",
+      "stat": "std_5",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.04854
+    },
+    {
+      "feature": "s_7_z",
+      "sensor_key": "s_7",
+      "stat": "z",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.04596
+    },
+    {
+      "feature": "s_9_z",
+      "sensor_key": "s_9",
+      "stat": "z",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.0445
+    },
+    {
+      "feature": "s_11_std_15",
+      "sensor_key": "s_11",
+      "stat": "std_15",
+      "label": "Ps30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.04235
+    },
+    {
+      "feature": "s_4_slope_15",
+      "sensor_key": "s_4",
+      "stat": "slope_15",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.03908
+    },
+    {
+      "feature": "s_17_slope_15",
+      "sensor_key": "s_17",
+      "stat": "slope_15",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.03734
+    },
+    {
+      "feature": "s_2_std_5",
+      "sensor_key": "s_2",
+      "stat": "std_5",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 0.03652
+    },
+    {
+      "feature": "s_20_std_15",
+      "sensor_key": "s_20",
+      "stat": "std_15",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.03221
+    },
+    {
+      "feature": "s_13_std_5",
+      "sensor_key": "s_13",
+      "stat": "std_5",
+      "label": "NRf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.02793
+    },
+    {
+      "feature": "s_12_std_5",
+      "sensor_key": "s_12",
+      "stat": "std_5",
+      "label": "phi",
+      "subsystem": "Combustor / Fuel",
+      "mean_abs_shap": 0.02694
+    },
+    {
+      "feature": "s_17_std_5",
+      "sensor_key": "s_17",
+      "stat": "std_5",
+      "label": "htBleed",
+      "subsystem": "Bleed System",
+      "mean_abs_shap": 0.02368
+    },
+    {
+      "feature": "s_8_std_5",
+      "sensor_key": "s_8",
+      "stat": "std_5",
+      "label": "Nf",
+      "subsystem": "Fan",
+      "mean_abs_shap": 0.02361
+    },
+    {
+      "feature": "s_15_slope_15",
+      "sensor_key": "s_15",
+      "stat": "slope_15",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 0.02242
+    },
+    {
+      "feature": "s_21_std_5",
+      "sensor_key": "s_21",
+      "stat": "std_5",
+      "label": "W32",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.017
+    },
+    {
+      "feature": "s_7_std_5",
+      "sensor_key": "s_7",
+      "stat": "std_5",
+      "label": "P30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.01421
+    },
+    {
+      "feature": "s_9_std_5",
+      "sensor_key": "s_9",
+      "stat": "std_5",
+      "label": "Nc",
+      "subsystem": "Core",
+      "mean_abs_shap": 0.01256
+    },
+    {
+      "feature": "s_4_std_5",
+      "sensor_key": "s_4",
+      "stat": "std_5",
+      "label": "T50",
+      "subsystem": "Low-Pressure Turbine",
+      "mean_abs_shap": 0.01202
+    },
+    {
+      "feature": "s_20_std_5",
+      "sensor_key": "s_20",
+      "stat": "std_5",
+      "label": "W31",
+      "subsystem": "High-Pressure Turbine",
+      "mean_abs_shap": 0.01185
+    },
+    {
+      "feature": "s_3_std_5",
+      "sensor_key": "s_3",
+      "stat": "std_5",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.01107
+    },
+    {
+      "feature": "s_15_std_5",
+      "sensor_key": "s_15",
+      "stat": "std_5",
+      "label": "BPR",
+      "subsystem": "Bypass Duct",
+      "mean_abs_shap": 0.01009
+    },
+    {
+      "feature": "s_2_z",
+      "sensor_key": "s_2",
+      "stat": "z",
+      "label": "T24",
+      "subsystem": "Low-Pressure Compressor",
+      "mean_abs_shap": 0.00767
+    },
+    {
+      "feature": "s_3_z",
+      "sensor_key": "s_3",
+      "stat": "z",
+      "label": "T30",
+      "subsystem": "High-Pressure Compressor",
+      "mean_abs_shap": 0.00504
+    }
+  ]
+}

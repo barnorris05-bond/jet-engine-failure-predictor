@@ -1,0 +1,58 @@
+{
+  "subset": "FD001",
+  "model_name": "lightgbm",
+  "model_display_name": "LightGBM (tuned)",
+  "model_version": "lightgbm-FD001-1.0.0-unknown",
+  "rul_cap": 125,
+  "n_test_engines": 100,
+  "evaluation_protocol": "NASA C-MAPSS locked hold-out test set (test_FD001 + RUL_FD001); one evaluation per unseen engine at its final observed cycle",
+  "holdout_rmse": 13.8419,
+  "holdout_mae": 10.2586,
+  "holdout_r2": 0.889,
+  "nasa_score": 258.6736,
+  "late_rate": 0.16,
+  "late_threshold_cycles": 10.0,
+  "mean_error": -1.0009,
+  "median_abs_error": 6.883,
+  "max_abs_error": 42.2718,
+  "early_predictions": 49,
+  "late_predictions": 51,
+  "late_over_threshold": 16,
+  "conformal_q90": 21.9788,
+  "target_coverage": 0.9,
+  "interval_coverage": 0.9,
+  "mean_interval_width": 43.9576,
+  "tier_thresholds": {
+    "nominal_above": 60,
+    "critical_at_or_below": 25
+  },
+  "tier_confusion": {
+    "nominal": {
+      "nominal": 59,
+      "watchlist": 2,
+      "critical": 0
+    },
+    "watchlist": {
+      "nominal": 3,
+      "watchlist": 16,
+      "critical": 1
+    },
+    "critical": {
+      "nominal": 0,
+      "watchlist": 4,
+      "critical": 15
+    }
+  },
+  "tier_true_counts": {
+    "nominal": 61,
+    "watchlist": 20,
+    "critical": 19
+  },
+  "tier_predicted_counts": {
+    "nominal": 62,
+    "watchlist": 22,
+    "critical": 16
+  },
+  "trained_at": "2026-12-25T06:05:11Z",
+  "git_sha": "unknown"
+}

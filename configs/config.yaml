@@ -1,0 +1,45 @@
+# Jet Engine Failure Predictor — pipeline configuration
+seed: 42
+primary_subset: FD001
+subsets:
+  - FD001
+  - FD002
+  - FD003
+  - FD004
+
+# Target engineering
+rul_cap: 125
+
+# Feature engineering
+variance_threshold: 0.01        # absolute std threshold in raw sensor units (fit on training data only)
+n_regimes: 6                    # KMeans clusters for multi-regime subsets (FD002 / FD004)
+rolling_windows: [5, 15, 30]    # causal rolling mean windows (cycles)
+rolling_std_windows: [5, 15]    # causal rolling std windows (cycles)
+slope_window: 15                # causal OLS slope window (cycles)
+baseline_cycles: 10             # initial cycles used as per-engine health baseline
+
+# Validation
+cv_folds: 5
+late_prediction_cycles: 10
+
+# Hyperparameter tuning (zero-leakage: all trials scored with GroupKFold by unit_id)
+optuna:
+  xgb_trials: 12
+  lgbm_trials: 10
+  timeout_seconds: 240
+  early_stopping_rounds: 50
+
+# Conformal prediction intervals
+conformal_target_coverage: 0.90
+
+# Maintenance action tiers
+alert_thresholds:
+  nominal_above: 60             # predicted RUL > 60 -> NOMINAL // FLY
+  critical_at_or_below: 25      # predicted RUL <= 25 -> CRITICAL // GROUND
+
+# Random Forest candidate
+random_forest:
+  n_estimators: 300
+  max_depth: 16
+  min_samples_leaf: 3
+  max_features: 0.5

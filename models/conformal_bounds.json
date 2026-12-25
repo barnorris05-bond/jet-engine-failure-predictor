@@ -1,0 +1,10 @@
+{
+  "q90": 21.9788,
+  "target_coverage": 0.9,
+  "alpha": 0.1,
+  "method": "split-conformal, symmetric absolute residuals from GroupKFold out-of-fold predictions",
+  "target": "piecewise-linear capped RUL (cap=125)",
+  "n_calibration_rows": 20631,
+  "n_cv_folds": 5,
+  "interval": "[max(0, prediction - q90), min(rul_cap, prediction + q90)]"
+}
