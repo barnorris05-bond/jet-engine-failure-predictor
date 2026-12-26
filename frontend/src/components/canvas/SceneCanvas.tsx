@@ -6,6 +6,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import AirflowTelemetryPoints from "@/components/canvas/AirflowTelemetryPoints";
 import PostEffects from "@/components/canvas/PostEffects";
 import SceneDirector from "@/components/canvas/SceneDirector";
+import StudioLighting from "@/components/canvas/StudioLighting";
 import ThermalScanPlane from "@/components/canvas/ThermalScanPlane";
 import TurbofanEngine3D from "@/components/canvas/TurbofanEngine3D";
 import { sceneStore } from "@/state/sceneStore";
@@ -43,45 +44,48 @@ function ShaderWarmup() {
   return null;
 }
 
-/** Crisp static SVG turbofan blueprint used when WebGL is unavailable or lost. */
+/** Crisp static SVG axial turbofan blueprint used when WebGL is unavailable or lost. */
 function StaticTurbofanFallback() {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center" aria-hidden="true">
-      <svg viewBox="0 0 900 520" className="h-full w-full max-w-[1100px] opacity-75" fill="none">
+      <svg viewBox="0 0 960 540" className="h-full w-full max-w-[1160px] opacity-80" fill="none">
         <defs>
-          <radialGradient id="turbine-fallback-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#d99b43" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#080b0f" stopOpacity="0" />
+          <radialGradient id="turbine-fallback-glow" cx="56%" cy="50%" r="48%">
+            <stop offset="0%" stopColor="#d99b43" stopOpacity="0.18" />
+            <stop offset="55%" stopColor="#92b4d4" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#06080b" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <ellipse cx="490" cy="260" rx="380" ry="210" fill="url(#turbine-fallback-glow)" />
-        <line x1="110" y1="260" x2="850" y2="260" stroke="#93b4d4" strokeOpacity="0.35" strokeWidth="2" />
+        <ellipse cx="520" cy="270" rx="400" ry="220" fill="url(#turbine-fallback-glow)" />
+        {/* Axial centerline */}
+        <line x1="90" y1="270" x2="870" y2="270" stroke="#92b4d4" strokeOpacity="0.32" strokeWidth="1.5" strokeDasharray="6 6" />
+        {/* Nacelle cutaway outline */}
+        <path d="M 240 120 Q 520 96 760 155" stroke="#92b4d4" strokeOpacity="0.35" strokeWidth="1.6" />
+        <path d="M 240 420 Q 520 444 760 385" stroke="#92b4d4" strokeOpacity="0.35" strokeWidth="1.6" />
+        {/* Rotating fan disc */}
         <g className="turbine-fallback-spin">
-          <circle cx="490" cy="260" r="150" stroke="#93b4d4" strokeOpacity="0.45" strokeWidth="1.4" />
-          <circle cx="490" cy="260" r="118" stroke="#93b4d4" strokeOpacity="0.22" strokeWidth="1" />
-          <circle cx="490" cy="260" r="74" stroke="#d99b43" strokeOpacity="0.5" strokeWidth="1.2" />
-          <circle cx="490" cy="260" r="40" stroke="#d96055" strokeOpacity="0.45" strokeWidth="1" />
-          {Array.from({ length: 18 }, (_, i) => {
-            const a = (i / 18) * Math.PI * 2;
-            const amber = i % 6 === 0;
+          <circle cx="520" cy="270" r="154" stroke="#92b4d4" strokeOpacity="0.45" strokeWidth="1.4" />
+          <circle cx="520" cy="270" r="118" stroke="#92b4d4" strokeOpacity="0.22" strokeWidth="1" />
+          <circle cx="520" cy="270" r="78" stroke="#d99b43" strokeOpacity="0.55" strokeWidth="1.2" />
+          <circle cx="520" cy="270" r="44" stroke="#d95d52" strokeOpacity="0.5" strokeWidth="1.1" />
+          {Array.from({ length: 22 }, (_, i) => {
+            const a = (i / 22) * Math.PI * 2;
+            const amber = i % 7 === 0;
             return (
-              <line
+              <path
                 key={i}
-                x1={490 + Math.cos(a) * 40}
-                y1={260 + Math.sin(a) * 40}
-                x2={490 + Math.cos(a + 0.34) * 150}
-                y2={260 + Math.sin(a + 0.34) * 150}
-                stroke={amber ? "#d99b43" : "#93b4d4"}
-                strokeOpacity={amber ? 0.55 : 0.28}
-                strokeWidth="1.2"
+                d={`M ${520 + Math.cos(a) * 38} ${270 + Math.sin(a) * 38} Q ${520 + Math.cos(a + 0.16) * 96} ${
+                  270 + Math.sin(a + 0.16) * 96
+                } ${520 + Math.cos(a + 0.34) * 154} ${270 + Math.sin(a + 0.34) * 154}`}
+                stroke={amber ? "#d99b43" : "#92b4d4"}
+                strokeOpacity={amber ? 0.62 : 0.3}
+                strokeWidth="1.3"
               />
             );
           })}
         </g>
-        <circle cx="490" cy="260" r="22" fill="#0c1016" stroke="#d99b43" strokeOpacity="0.7" strokeWidth="1.2" />
-        <circle cx="490" cy="260" r="5" fill="#d99b43" />
-        <line x1="180" y1="260" x2="330" y2="260" stroke="#93b4d4" strokeOpacity="0.3" strokeWidth="1.4" />
-        <line x1="650" y1="260" x2="810" y2="260" stroke="#93b4d4" strokeOpacity="0.3" strokeWidth="1.4" />
+        <circle cx="520" cy="270" r="24" fill="#090c11" stroke="#d99b43" strokeOpacity="0.78" strokeWidth="1.4" />
+        <circle cx="520" cy="270" r="5" fill="#d99b43" />
       </svg>
     </div>
   );
@@ -150,7 +154,7 @@ export default function SceneCanvas() {
         <Canvas
           dpr={[1, 1.5]}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          camera={{ position: [5.6, 1.5, 7.8], fov: 36, near: 0.1, far: 80 }}
+          camera={{ position: [5.4, 1.35, 7.6], fov: 36, near: 0.1, far: 80 }}
           onCreated={({ gl }) => {
             gl.setClearColor(0x000000, 0);
             gl.domElement.addEventListener(
@@ -166,11 +170,7 @@ export default function SceneCanvas() {
         >
           <ShaderWarmup />
           <SceneDirector />
-
-          <ambientLight intensity={0.8} color="#c7d2e0" />
-          <directionalLight position={[6, 8, 7]} intensity={2.0} color="#eef2f6" />
-          <directionalLight position={[-7, -4, -6]} intensity={0.7} color="#93b4d4" />
-          <pointLight position={[3.2, 0.8, 0.4]} intensity={18} distance={7} decay={2} color="#d99b43" />
+          <StudioLighting />
 
           <TurbofanEngine3D />
           <group position={[0.9, 0, 0]}>

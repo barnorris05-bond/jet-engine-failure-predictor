@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 
 import EditorialReveal from "@/components/dom/EditorialReveal";
 import type { BackendStatus } from "@/hooks/useBackend";
 import { sceneStore } from "@/state/sceneStore";
 import { apiBaseUrl, type ModelMetricsResponse } from "@/utils/api";
-import { smoothstep } from "@/utils/math";
+import { clamp, smoothstep } from "@/utils/math";
 
 type Props = {
   metrics: ModelMetricsResponse;
@@ -18,62 +18,97 @@ type Props = {
 };
 
 const HIDDEN_PANEL: CSSProperties = { opacity: 0, visibility: "hidden", pointerEvents: "none" };
+const DEFAULT_REPO_URL = "https://github.com/barnorris05-bond/jet-engine-failure-predictor";
+
+const STAGE_BADGES = [
+  { label: "Fan", sensor: "s_8 Nf", tone: "border-steel/35 text-steel" },
+  { label: "LPC", sensor: "s_2 T24", tone: "border-steel/30 text-slate-200" },
+  { label: "HPC", sensor: "s_11 Ps30", tone: "border-amber-400/45 text-amber-200" },
+  { label: "Combustor", sensor: "s_12 phi", tone: "border-coral/45 text-rose-200" },
+  { label: "HPT", sensor: "s_20 W31", tone: "border-amber-400/35 text-amber-100" },
+  { label: "LPT", sensor: "s_4 T50", tone: "border-sage/45 text-emerald-200" },
+];
 
 function nasaPenalty(d: number): number {
   return d < 0 ? Math.exp(-d / 13) - 1 : Math.exp(d / 10) - 1;
 }
 
-/** Interactive NASA PHM08 asymmetric penalty curve (local slider state only). */
+const CURVE_W = 640;
+const CURVE_H = 205;
+const CURVE_PAD_L = 40;
+const CURVE_PAD_R = 14;
+const CURVE_PAD_T = 14;
+const CURVE_PAD_B = 34;
+const CURVE_INNER_W = CURVE_W - CURVE_PAD_L - CURVE_PAD_R;
+const CURVE_INNER_H = CURVE_H - CURVE_PAD_T - CURVE_PAD_B;
+const CURVE_D_MIN = -30;
+const CURVE_D_MAX = 30;
+const CURVE_Y_MAX = 20;
+
+/** Interactive NASA PHM08 asymmetric penalty curve (hover-scrubbable across d in [-30, +30]). */
 function PenaltyCurve() {
   const [d, setD] = useState(10);
-  const W = 640;
-  const H = 210;
-  const padL = 42;
-  const padR = 12;
-  const padT = 12;
-  const padB = 32;
-  const innerW = W - padL - padR;
-  const innerH = H - padT - padB;
-  const yMax = 12;
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const W = CURVE_W;
+  const H = CURVE_H;
+  const padL = CURVE_PAD_L;
+  const padR = CURVE_PAD_R;
+  const padT = CURVE_PAD_T;
+  const innerW = CURVE_INNER_W;
+  const innerH = CURVE_INNER_H;
+  const dMin = CURVE_D_MIN;
+  const dMax = CURVE_D_MAX;
+  const yMax = CURVE_Y_MAX;
 
-  const x = (value: number) => padL + ((value + 40) / 80) * innerW;
+  const x = (value: number) => padL + ((value - dMin) / (dMax - dMin)) * innerW;
   const y = (penalty: number) => padT + ((yMax - Math.min(penalty, yMax)) / yMax) * innerH;
+
+  const handlePointer = useCallback((event: ReactPointerEvent<SVGSVGElement>) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const svgX = ((event.clientX - rect.left) / rect.width) * CURVE_W;
+    const ratio = clamp((svgX - CURVE_PAD_L) / CURVE_INNER_W, 0, 1);
+    const nextD = Math.round(CURVE_D_MIN + ratio * (CURVE_D_MAX - CURVE_D_MIN));
+    setD(nextD);
+  }, []);
 
   const buildPath = (from: number, to: number, step = 0.5) => {
     const parts: string[] = [];
-    let started = false;
     for (let value = from; value <= to + 1e-9; value += step) {
       const penalty = nasaPenalty(value);
-      if (penalty >= yMax + 0.5) {
-        started = false;
-        continue;
-      }
-      parts.push(`${started ? "L" : "M"}${x(value).toFixed(2)},${y(penalty).toFixed(2)}`);
-      started = true;
+      parts.push(`${parts.length === 0 ? "M" : "L"}${x(value).toFixed(2)},${y(penalty).toFixed(2)}`);
     }
     return parts.join(" ");
   };
 
-  const earlyPath = buildPath(-40, -0.01);
-  const latePath = buildPath(0.01, 40);
+  const earlyPath = buildPath(dMin, -0.01);
+  const latePath = buildPath(0.01, dMax);
   const penalty = nasaPenalty(d);
+  const absD = Math.abs(d);
+  const earlyAtAbs = nasaPenalty(-absD);
+  const lateAtAbs = nasaPenalty(absD);
   const markerX = x(d);
   const markerY = y(penalty);
-  const xTicks = [-40, -20, 0, 20, 40];
-  const yTicks = [0, 2, 4, 6, 8, 10, 12];
+  const xTicks = [-30, -20, -10, 0, 10, 20, 30];
+  const yTicks = [0, 5, 10, 15, 20];
 
   return (
     <div>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full"
+        onPointerMove={handlePointer}
+        onClick={handlePointer}
+        className="h-auto w-full cursor-crosshair touch-pan-y select-none"
         role="img"
-        aria-label="NASA PHM08 asymmetric penalty curve: early predictions decay slowly, late predictions grow exponentially"
+        aria-label="Interactive NASA PHM08 asymmetric penalty curve across prediction error d from -30 to +30 cycles"
       >
         <rect x={padL} y={padT} width={innerW} height={innerH} fill="rgba(255,255,255,0.02)" />
         {yTicks.map((tick) => (
           <g key={`y-${tick}`}>
-            <line x1={padL} x2={W - padR} y1={y(tick)} y2={y(tick)} stroke="rgba(168,179,194,0.12)" strokeWidth={1} />
+            <line x1={padL} x2={W - padR} y1={y(tick)} y2={y(tick)} stroke="rgba(166,177,194,0.12)" strokeWidth={1} />
             <text x={padL - 8} y={y(tick) + 3} textAnchor="end" className="tnum fill-slate-400" fontSize={10}>
               {tick}
             </text>
@@ -81,8 +116,8 @@ function PenaltyCurve() {
         ))}
         {xTicks.map((tick) => (
           <g key={`x-${tick}`}>
-            <line x1={x(tick)} x2={x(tick)} y1={padT} y2={padT + innerH} stroke="rgba(168,179,194,0.1)" strokeWidth={1} />
-            <text x={x(tick)} y={H - 16} textAnchor="middle" className="tnum fill-slate-400" fontSize={10}>
+            <line x1={x(tick)} x2={x(tick)} y1={padT} y2={padT + innerH} stroke="rgba(166,177,194,0.1)" strokeWidth={1} />
+            <text x={x(tick)} y={H - 17} textAnchor="middle" className="tnum fill-slate-400" fontSize={10}>
               {tick > 0 ? `+${tick}` : tick}
             </text>
           </g>
@@ -96,35 +131,49 @@ function PenaltyCurve() {
           strokeWidth={1}
           strokeDasharray="3 3"
         />
-        <path d={earlyPath} fill="none" stroke="#93b4d4" strokeWidth={2.4} strokeLinecap="round" />
-        <path d={latePath} fill="none" stroke="#d96055" strokeWidth={2.4} strokeLinecap="round" />
-        <circle cx={x(-10)} cy={y(nasaPenalty(-10))} r={3.5} fill="#93b4d4" stroke="#0c1016" strokeWidth={1.5} />
-        <circle cx={x(10)} cy={y(nasaPenalty(10))} r={3.5} fill="#d96055" stroke="#0c1016" strokeWidth={1.5} />
+        {/* Early curve (sage-teal / steel) vs Late curve (thermal coral) */}
+        <path d={earlyPath} fill="none" stroke="#5fa8a3" strokeWidth={2.4} strokeLinecap="round" />
+        <path d={latePath} fill="none" stroke="#d95d52" strokeWidth={2.4} strokeLinecap="round" />
+
+        {/* Symmetric comparison markers at -|d| and +|d| */}
+        <circle cx={x(-absD)} cy={y(earlyAtAbs)} r={3.5} fill="#5fa8a3" stroke="#090c11" strokeWidth={1.5} />
+        <circle cx={x(absD)} cy={y(lateAtAbs)} r={3.5} fill="#d95d52" stroke="#090c11" strokeWidth={1.5} />
+
+        {/* Active hover / slider scrubber */}
         <line
           x1={markerX}
           x2={markerX}
           y1={padT}
           y2={padT + innerH}
           stroke="#d99b43"
-          strokeOpacity={0.7}
-          strokeWidth={1}
+          strokeOpacity={0.75}
+          strokeWidth={1.1}
           strokeDasharray="4 3"
         />
-        <circle cx={markerX} cy={markerY} r={5} fill="#d99b43" stroke="#0c1016" strokeWidth={1.5} />
+        <circle cx={markerX} cy={markerY} r={5.5} fill="#d99b43" stroke="#090c11" strokeWidth={1.6} />
+
+        {/* Live hover readout pill inside plot */}
+        <g transform={`translate(${padL + 10}, ${padT + 8})`}>
+          <rect width="236" height="24" rx="5" fill="rgba(6,8,11,0.86)" stroke="rgba(217,155,67,0.35)" strokeWidth="1" />
+          <text x="10" y="16" className="tnum fill-slate-100 font-mono" fontSize={10.5}>
+            d = {d >= 0 ? `+${d}` : d} cyc · score {penalty.toFixed(2)} ({d >= 0 ? "LATE" : "EARLY"})
+          </text>
+        </g>
+
         <text x={padL} y={H - 2} className="fill-slate-400" fontSize={10}>
-          d = predicted − true RUL (cycles) · left: early warning · right: late failure
+          Hover chart or scrub d = predicted − true RUL · early: exp(−d/13)−1 · late: exp(d/10)−1
         </text>
       </svg>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <label htmlFor="phm08-d" className="text-xs text-slate-300">
-          Inspect error d
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <label htmlFor="phm08-d" className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
+          Error d
         </label>
         <input
           id="phm08-d"
           type="range"
-          min={-40}
-          max={40}
+          min={dMin}
+          max={dMax}
           step={1}
           value={d}
           onChange={(event) => setD(Number(event.target.value))}
@@ -133,16 +182,23 @@ function PenaltyCurve() {
         />
         <output
           htmlFor="phm08-d"
-          className={`tnum w-full text-right font-mono text-xs sm:w-40 ${d >= 0 ? "text-rose-200" : "text-slate-200"}`}
+          className={`tnum w-full text-right font-mono text-xs sm:w-44 ${d >= 0 ? "text-rose-200" : "text-emerald-200"}`}
         >
           d={d >= 0 ? "+" : ""}
-          {d} → penalty {penalty.toFixed(2)}
+          {d} → {penalty.toFixed(2)}
         </output>
       </div>
-      <p className="tnum mt-1.5 text-[11px] text-slate-400">
-        Early d = −10 → {nasaPenalty(-10).toFixed(2)} · Late d = +10 → {nasaPenalty(10).toFixed(2)}. Late failure
-        predictions cost exponentially more.
-      </p>
+
+      <div className="tnum mt-2 grid grid-cols-2 gap-2 text-[11px]">
+        <div className="rounded-md border border-sage/25 bg-sage/[0.06] px-2.5 py-1.5 text-emerald-100">
+          <span className="font-mono text-slate-300">Early (−{absD}):</span>{" "}
+          <span className="font-mono font-semibold text-emerald-200">{earlyAtAbs.toFixed(2)}</span>
+        </div>
+        <div className="rounded-md border border-coral/25 bg-coral/[0.06] px-2.5 py-1.5 text-rose-100">
+          <span className="font-mono text-slate-300">Late (+{absD}):</span>{" "}
+          <span className="font-mono font-semibold text-rose-200">{lateAtAbs.toFixed(2)}</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -154,6 +210,7 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
   }, []);
 
   const panelRefs = useRef<(HTMLElement | null)[]>([null, null, null, null]);
+  const scrollCueRef = useRef<HTMLDivElement | null>(null);
   const setPanelRef = (index: number) => (el: HTMLElement | null) => {
     panelRefs.current[index] = el;
   };
@@ -162,6 +219,7 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
   useEffect(() => {
     let raf = 0;
     const lastRounded = [-1, -1, -1, -1];
+    let lastCueOpacity = -1;
 
     const loop = () => {
       const p = sceneStore.smoothProgress;
@@ -187,6 +245,15 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
         el.style.pointerEvents = hidden ? "none" : "auto";
         el.setAttribute("aria-hidden", hidden ? "true" : "false");
       }
+
+      if (scrollCueRef.current) {
+        const cueOpacity = Math.round((1 - smoothstep(0.01, 0.07, p)) * 100) / 100;
+        if (cueOpacity !== lastCueOpacity) {
+          lastCueOpacity = cueOpacity;
+          scrollCueRef.current.style.opacity = cueOpacity.toFixed(2);
+        }
+      }
+
       raf = requestAnimationFrame(loop);
     };
 
@@ -197,13 +264,12 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
   const live = status === "live";
   const waking = status === "loading" || status === "waking";
   const comparison = metrics.model_comparison;
-  const topSensors = metrics.sensor_importance.slice(0, 4);
-  const repoUrl = process.env.NEXT_PUBLIC_REPO_URL;
+  const repoUrl = process.env.NEXT_PUBLIC_REPO_URL || DEFAULT_REPO_URL;
 
   return (
     <div className="relative">
-      {/* 560vh scroll track with one sticky viewport and four stacked acts */}
-      <div className="relative h-[560vh]">
+      {/* 600vh scroll track with one sticky viewport and four stacked acts */}
+      <div className="relative h-[600vh]">
         <div className="sticky top-0 h-screen overflow-hidden">
           {/* ACT 01 — Propulsion Overview (Hero) */}
           <section
@@ -213,40 +279,40 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
             className="absolute inset-0 flex items-center"
           >
             <div className="scrim-left pointer-events-none absolute inset-0" aria-hidden="true" />
-            <div className="scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-40" aria-hidden="true" />
-            <div className="relative mx-auto w-full max-w-7xl pb-6 pl-4 pr-10 pt-16 sm:px-6 sm:pb-8 sm:pt-20">
+            <div className="scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-36" aria-hidden="true" />
+            <div className="relative mx-auto w-full max-w-7xl pb-10 pl-4 pr-10 pt-16 sm:px-6 sm:pb-12 sm:pt-16">
               <div className="max-w-xl">
                 <EditorialReveal>
-                  <p className="font-mono text-xs uppercase tracking-[0.22em] text-amber-300">
-                    NASA C-MAPSS · Run-to-failure turbofan telemetry
+                  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-300 sm:text-xs">
+                    NASA C-MAPSS {metrics.subset} · Run-to-failure turbofan telemetry
                   </p>
                 </EditorialReveal>
-                <EditorialReveal delay={80}>
-                  <h1 className="mt-4 text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
+                <EditorialReveal delay={70}>
+                  <h1 className="mt-3 text-[clamp(2.55rem,5.2vw,4.85rem)] font-semibold leading-[1.03] tracking-[-0.03em] text-white">
                     Remaining useful life,{" "}
-                    <em className="font-serif font-normal italic tracking-[-0.01em] text-amber-300">explained</em>
+                    <em className="font-serif font-normal italic tracking-[-0.01em] text-amber-300">explained.</em>
                   </h1>
                 </EditorialReveal>
-                <EditorialReveal delay={160}>
-                  <p className="mt-5 max-w-[54ch] text-base leading-[1.65] text-slate-200 sm:text-[17px]">
-                    A predictive maintenance engine forecasting turbofan failure cycles across 100 unseen test engines.
-                    Pairs causal rolling-window sensor trends with tuned gradient-boosted trees and asymmetric NASA
-                    PHM08 safety scoring.
+                <EditorialReveal delay={140}>
+                  <p className="mt-4 max-w-[52ch] text-[15px] leading-[1.65] text-slate-200 sm:text-base">
+                    A predictive maintenance workbench forecasting turbofan failure cycles across{" "}
+                    {metrics.n_test_engines} unseen test engines. Pairs causal rolling-window sensor trends with tuned
+                    LightGBM, asymmetric NASA PHM08 scoring, and TreeSHAP.
                   </p>
                 </EditorialReveal>
 
-                <EditorialReveal delay={220}>
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                <EditorialReveal delay={200}>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Link
                       href="/console"
-                      className="inline-flex min-h-[48px] items-center rounded-lg bg-sky-300 px-5 text-sm font-semibold text-ink transition-colors hover:bg-sky-200"
+                      className="inline-flex min-h-[48px] items-center rounded-xl bg-amber-400 px-5 text-sm font-semibold text-void transition-colors hover:bg-amber-300"
                     >
                       Open console →
                     </Link>
                     <button
                       type="button"
                       onClick={onOpenModelCard}
-                      className="inline-flex min-h-[48px] items-center rounded-lg border border-white/20 bg-ink/40 px-5 text-sm font-medium text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-300/60 hover:text-white"
+                      className="inline-flex min-h-[48px] items-center rounded-xl border border-white/20 bg-void/50 px-5 text-sm font-medium text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-400/60 hover:text-white"
                     >
                       Read model card
                     </button>
@@ -257,7 +323,7 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
                   <div
                     role="status"
                     aria-live="polite"
-                    className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-400/40 bg-ink/70 px-3 py-2 text-xs text-amber-100 backdrop-blur-sm"
+                    className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/40 bg-void/75 px-3 py-2 text-xs text-amber-100 backdrop-blur-sm"
                   >
                     <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-amber-300" />
                     Waking inference server… showing the locked hold-out snapshot.
@@ -273,7 +339,7 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
                 {status === "offline" ? (
                   <div
                     role="status"
-                    className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-rose-400/40 bg-ink/70 px-3 py-2 text-xs text-rose-100 backdrop-blur-sm"
+                    className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-coral/40 bg-void/75 px-3 py-2 text-xs text-rose-100 backdrop-blur-sm"
                   >
                     <span>
                       Inference server unreachable — showing the locked hold-out snapshot
@@ -282,56 +348,73 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
                     <button
                       type="button"
                       onClick={onRetry}
-                      className="min-h-[36px] rounded-md border border-rose-300/50 px-2.5 text-xs font-medium text-rose-50 hover:bg-rose-300/10"
+                      className="min-h-[36px] rounded-md border border-coral/50 px-2.5 text-xs font-medium text-rose-50 hover:bg-coral/10"
                     >
                       Retry connection
                     </button>
                   </div>
                 ) : null}
 
-                <EditorialReveal delay={300}>
-                  <dl className="mt-8 grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
-                    <div className="hairline rounded-xl bg-ink/60 p-3 backdrop-blur-sm sm:p-4">
-                      <dt className="text-[10px] uppercase tracking-wider text-slate-400 sm:text-xs">Hold-out RMSE</dt>
-                      <dd className="tnum mt-1.5 text-2xl font-semibold text-white sm:text-3xl">
-                        {metrics.holdout_rmse.toFixed(2)}
+                <EditorialReveal delay={270}>
+                  <dl className="mt-6 grid max-w-xl grid-cols-3 gap-2 sm:mt-7 sm:gap-3">
+                    <div className="surface-card rounded-xl p-3 sm:p-4">
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-300">Hold-out RMSE</dt>
+                      <dd className="tnum mt-1 text-xl font-semibold text-white sm:text-3xl">
+                        {metrics.holdout_rmse.toFixed(2)}{" "}
+                        <span className="font-mono text-xs font-normal text-slate-400">cyc</span>
                       </dd>
                       <dd className="mt-1 hidden text-[11px] text-slate-400 sm:block">
-                        cycles · {metrics.n_test_engines} unseen engines
+                        {metrics.n_test_engines} unseen engines
                       </dd>
                     </div>
-                    <div className="hairline rounded-xl bg-ink/60 p-3 backdrop-blur-sm sm:p-4">
-                      <dt className="text-[10px] uppercase tracking-wider text-slate-400 sm:text-xs">NASA PHM08 Score</dt>
-                      <dd className="tnum mt-1.5 text-2xl font-semibold text-white sm:text-3xl">
+                    <div className="surface-card rounded-xl p-3 sm:p-4">
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-300">NASA PHM08</dt>
+                      <dd className="tnum mt-1 text-xl font-semibold text-white sm:text-3xl">
                         {metrics.nasa_score.toFixed(1)}
                       </dd>
-                      <dd className="mt-1 hidden text-[11px] text-slate-400 sm:block">asymmetric penalty</dd>
+                      <dd className="mt-1 hidden text-[11px] text-slate-400 sm:block">asymmetric score</dd>
                     </div>
-                    <div className="hairline rounded-xl bg-ink/60 p-3 backdrop-blur-sm sm:p-4">
-                      <dt className="text-[10px] uppercase tracking-wider text-slate-400 sm:text-xs">90% Interval</dt>
-                      <dd className="tnum mt-1.5 text-2xl font-semibold text-white sm:text-3xl">
-                        {(metrics.interval_coverage * 100).toFixed(1)}%
+                    <div className="surface-card rounded-xl p-3 sm:p-4">
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-300">90% Interval</dt>
+                      <dd className="tnum mt-1 text-xl font-semibold text-white sm:text-3xl">
+                        ±{metrics.conformal_q90.toFixed(1)}{" "}
+                        <span className="font-mono text-xs font-normal text-slate-400">cyc</span>
                       </dd>
                       <dd className="mt-1 hidden text-[11px] text-slate-400 sm:block">
-                        split-conformal · ±{metrics.conformal_q90.toFixed(1)} cycles
+                        {(metrics.interval_coverage * 100).toFixed(1)}% conformal coverage
                       </dd>
                     </div>
                   </dl>
                 </EditorialReveal>
-                <p className="mt-3 text-[11px] text-slate-400 sm:text-xs">
+
+                <p className="mt-3 text-[11px] text-slate-300 sm:text-xs">
                   {live
-                    ? `Live from FastAPI · ${metrics.model_display_name} · held-out test_FD001`
-                    : `Locked hold-out snapshot from outputs/reports/evaluation_metrics.json · ${metrics.model_display_name}`}
+                    ? `Live from FastAPI · ${metrics.model_display_name} · held-out test_${metrics.subset}`
+                    : `Locked hold-out snapshot · outputs/reports/evaluation_metrics.json · ${metrics.model_display_name}`}
                 </p>
               </div>
             </div>
+
+            {/* Subtle bottom scroll cue */}
+            <div
+              ref={scrollCueRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 sm:flex"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-slate-300">
+                Scroll to inspect
+              </span>
+              <span className="relative h-6 w-px overflow-hidden bg-white/15">
+                <span className="scroll-hairline-runner absolute inset-x-0 top-0 h-3 bg-amber-400" />
+              </span>
+            </div>
           </section>
 
-          {/* ACT 02 — Sensor Degradation & Features (right-aligned copy) */}
+          {/* ACT 02 — Exploded Subsystems & Model Progression (right-aligned copy) */}
           <section
             id="sensors"
             ref={setPanelRef(1)}
-            aria-label="Act 02 — Sensor Degradation & Features"
+            aria-label="Act 02 — Exploded Subsystems and Model Progression"
             aria-hidden="true"
             className="absolute inset-0 flex items-center"
             style={HIDDEN_PANEL}
@@ -339,56 +422,61 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
             <div className="scrim-right pointer-events-none absolute inset-0" aria-hidden="true" />
             <div className="relative mx-auto flex w-full max-w-7xl justify-end pb-6 pl-4 pr-10 pt-16 sm:px-6 sm:pb-8 sm:pt-20">
               <div className="max-w-xl">
-                <p className="font-mono text-xs uppercase tracking-[0.22em] text-amber-300">
-                  02 — Sensor Degradation &amp; Features
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-300 sm:text-xs">
+                  02 — Exploded Subsystems &amp; Models
                 </p>
-                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
-                  Raw single-cycle readings are noisy. Causal trend features are not.
+                <h2 className="mt-2.5 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                  Raw single-cycle readings are noisy. Causal trend features are{" "}
+                  <em className="font-serif font-normal italic text-amber-300">not.</em>
                 </h2>
-                <p className="mt-3 text-sm leading-[1.65] text-slate-200 sm:text-base">
-                  Compressor fouling shifts readings by fractions of a percent per cycle — below noise. The pipeline
-                  keeps 14 channels and derives 112 causal features: rolling means over 5 / 15 / 30 cycles, rolling
-                  standard deviations over 5 / 15, a 15-cycle OLS drift slope and the delta against each engine&apos;s
-                  first-10-cycle baseline.
+                <p className="mt-2.5 max-w-[52ch] text-sm leading-[1.6] text-slate-200 sm:text-[15px]">
+                  Compressor fouling shifts readings by fractions of a percent per cycle. The pipeline keeps 14 active
+                  channels and derives 112 causal features: rolling means (5, 15, 30 cycles), rolling volatility,
+                  15-cycle OLS drift slopes (<span className="font-mono text-amber-200">s_3 T30</span>,{" "}
+                  <span className="font-mono text-amber-200">s_4 T50</span>,{" "}
+                  <span className="font-mono text-amber-200">s_11 Ps30</span>,{" "}
+                  <span className="font-mono text-amber-200">s_12 phi</span>), and baseline deltas.
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-200">
-                  {topSensors.map((item) => (
+
+                <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                  {STAGE_BADGES.map((stage) => (
                     <span
-                      key={item.sensor_key}
-                      className="tnum inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-ink/60 px-2.5 py-1 backdrop-blur-sm"
+                      key={stage.label}
+                      className={`inline-flex items-center gap-1.5 rounded-full border bg-void/70 px-2.5 py-0.5 font-mono backdrop-blur-sm ${stage.tone}`}
                     >
-                      <span className="font-mono text-amber-200">{item.sensor_key}</span>
-                      {item.label}
-                      <span className="text-slate-400">
-                        · {item.subsystem} · {(item.share * 100).toFixed(1)}%
-                      </span>
+                      <span className="font-semibold">{stage.label}</span>
+                      <span className="text-slate-300">· {stage.sensor}</span>
                     </span>
                   ))}
                 </div>
-                <div className="hairline mt-3 overflow-x-auto rounded-xl bg-ink/65 p-3 backdrop-blur-sm sm:mt-4 sm:p-4">
+
+                <div className="surface-card mt-3 overflow-x-auto rounded-xl p-3 sm:mt-4 sm:p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-sm font-semibold text-white">Baseline → tuned model progression</h3>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-slate-300">
                       5-fold grouped CV · unit_id
                     </span>
                   </div>
                   <table className="mt-2 w-full border-collapse text-left text-[11px] sm:text-xs">
                     <thead>
-                      <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-slate-400">
+                      <tr className="border-b border-white/10 font-mono text-[10px] uppercase tracking-wider text-slate-300">
                         <th scope="col" className="py-1.5 pr-2 font-medium">
                           Model
                         </th>
-                        <th scope="col" className="hidden py-1.5 pr-2 text-right font-medium sm:table-cell">
-                          CV RMSE
-                        </th>
                         <th scope="col" className="py-1.5 pr-2 text-right font-medium">
-                          Hold-out RMSE
+                          RMSE
                         </th>
                         <th scope="col" className="py-1.5 pr-2 text-right font-medium">
                           MAE
                         </th>
-                        <th scope="col" className="py-1.5 text-right font-medium">
+                        <th scope="col" className="hidden py-1.5 pr-2 text-right font-medium sm:table-cell">
+                          R²
+                        </th>
+                        <th scope="col" className="py-1.5 pr-2 text-right font-medium">
                           NASA Score
+                        </th>
+                        <th scope="col" className="hidden py-1.5 text-right font-medium sm:table-cell">
+                          Late Rate
                         </th>
                       </tr>
                     </thead>
@@ -396,41 +484,40 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
                       {comparison.map((row) => (
                         <tr
                           key={row.model}
-                          className={`border-b border-white/5 last:border-b-0 ${
-                            row.is_selected ? "bg-sky-400/10 text-white" : "text-slate-300"
+                          className={`border-b border-white/[0.06] last:border-b-0 ${
+                            row.is_selected ? "bg-amber-400/10 text-white" : "text-slate-200"
                           }`}
                         >
                           <th scope="row" className="whitespace-nowrap py-1.5 pr-2 font-medium">
                             {row.display_name}
                             {row.is_selected ? (
-                              <span className="ml-1.5 rounded bg-sky-300/20 px-1 py-0.5 text-[9px] font-semibold text-amber-100">
+                              <span className="ml-1.5 rounded border border-amber-400/40 bg-amber-400/15 px-1 py-0.5 font-mono text-[9px] font-semibold text-amber-200">
                                 SELECTED
                               </span>
                             ) : null}
                           </th>
-                          <td className="hidden py-1.5 pr-2 text-right sm:table-cell">{row.cv_rmse.toFixed(2)}</td>
                           <td className="py-1.5 pr-2 text-right">{row.holdout_rmse.toFixed(2)}</td>
                           <td className="py-1.5 pr-2 text-right">{row.holdout_mae.toFixed(2)}</td>
-                          <td className="py-1.5 text-right">{row.nasa_score.toFixed(1)}</td>
+                          <td className="hidden py-1.5 pr-2 text-right sm:table-cell">{row.holdout_r2.toFixed(3)}</td>
+                          <td className="py-1.5 pr-2 text-right">{row.nasa_score.toFixed(1)}</td>
+                          <td className="hidden py-1.5 text-right sm:table-cell">{(row.late_rate * 100).toFixed(1)}%</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-                    Winner chosen on grouped CV RMSE only, then scored once on {metrics.n_test_engines} unseen engines at
-                    their final cycle. Regime normalization (KMeans k=6) and the {metrics.rul_cap}-cycle RUL cap are fit
-                    on training data only.
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-300">
+                    Selected on grouped CV RMSE only, then scored once on {metrics.n_test_engines} unseen test engines.
                   </p>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* ACT 03 — Asymmetric Risk & Thermal X-Ray (left-aligned copy) */}
+          {/* ACT 03 — Asymmetric Safety Penalty & Thermal Inspection (left-aligned copy) */}
           <section
             id="explainability"
             ref={setPanelRef(2)}
-            aria-label="Act 03 — Asymmetric Risk & Thermal X-Ray"
+            aria-label="Act 03 — Asymmetric Risk and Thermal X-Ray"
             aria-hidden="true"
             className="absolute inset-0 flex items-center"
             style={HIDDEN_PANEL}
@@ -438,30 +525,31 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
             <div className="scrim-left pointer-events-none absolute inset-0" aria-hidden="true" />
             <div className="relative mx-auto w-full max-w-7xl pb-6 pl-4 pr-10 pt-16 sm:px-6 sm:pb-8 sm:pt-20">
               <div className="max-w-xl">
-                <p className="font-mono text-xs uppercase tracking-[0.22em] text-amber-300">
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-300 sm:text-xs">
                   03 — Asymmetric Risk &amp; Thermal X-Ray
                 </p>
-                <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
-                  A prediction 10 cycles late costs more than a prediction 10 cycles early.
+                <h2 className="mt-2.5 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                  A late forecast costs exponentially more than an{" "}
+                  <em className="font-serif font-normal italic text-amber-300">early warning.</em>
                 </h2>
-                <p className="mt-3 text-sm leading-[1.65] text-slate-200 sm:text-base">
-                  Aviation maintenance is asymmetric. An early shop visit is a scheduled inspection; running past
-                  failure is an in-flight shutdown risk. NASA PHM08 encodes this: early warnings decay with a 13-cycle
-                  constant, late predictions grow exponentially with a 10-cycle constant. Every forecast also carries a
-                  90% conformal band (±{metrics.conformal_q90.toFixed(2)} cycles) and TreeSHAP attribution mapped to
-                  HPC, LPT, fan/core, fuel and bleed subsystems.
+                <p className="mt-2.5 max-w-[52ch] text-sm leading-[1.6] text-slate-200 sm:text-[15px]">
+                  NASA PHM08 penalizes early warnings gently (<span className="font-mono">e^(−d/13)−1</span>) while
+                  late failures escalate steeply (<span className="font-mono">e^(d/10)−1</span>). Every forecast pairs
+                  a split-conformal 90% interval (<span className="tnum font-mono">±{metrics.conformal_q90.toFixed(2)}</span>{" "}
+                  cycles, <span className="tnum font-mono">{(metrics.interval_coverage * 100).toFixed(1)}%</span>{" "}
+                  coverage) with TreeSHAP attribution across engine subsystems.
                 </p>
-                <div className="hairline mt-4 rounded-xl bg-ink/65 p-3 backdrop-blur-sm sm:p-4">
+                <div className="surface-card mt-3.5 rounded-xl p-3 sm:p-4">
                   <PenaltyCurve />
                 </div>
-                <p className="mt-3 font-mono text-[11px] tracking-wide text-slate-300">
-                  X-RAY TARGETS · s_4 T50 (LPT) · s_11 Ps30 (HPC) · s_12 phi (fuel)
+                <p className="mt-2.5 font-mono text-[11px] tracking-wide text-slate-300">
+                  X-RAY TARGETS · s_11 Ps30 (HPC) · s_4 T50 (LPT) · s_12 phi (Combustor)
                 </p>
               </div>
             </div>
           </section>
 
-          {/* ACT 04 — Locked Hold-Out Validation & Colophon (centered copy) */}
+          {/* ACT 04 — Locked Hold-Out Validation & Institutional Colophon (centered copy) */}
           <section
             id="validation"
             ref={setPanelRef(3)}
@@ -471,54 +559,68 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
             style={HIDDEN_PANEL}
           >
             <div className="scrim-center pointer-events-none absolute inset-0" aria-hidden="true" />
-            <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center px-8 pb-6 pt-16 text-center sm:px-6 sm:pb-8 sm:pt-20">
-              <p className="font-mono text-xs uppercase tracking-[0.22em] text-amber-300">
+            <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center px-6 pb-6 pt-16 text-center sm:px-6 sm:pb-8 sm:pt-20">
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-300 sm:text-xs">
                 04 — Locked Hold-Out Validation
               </p>
-              <h2 className="mt-2 max-w-3xl text-xl font-semibold tracking-[-0.03em] text-white sm:mt-3 sm:text-4xl">
-                One evaluation on {metrics.n_test_engines} engines the model never saw.
+              <h2 className="mt-2.5 max-w-2xl text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                One evaluation on {metrics.n_test_engines} engines the model never{" "}
+                <em className="font-serif font-normal italic text-amber-300">saw.</em>
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-[1.65] text-slate-200 sm:mt-3">
-                Features, hyperparameters and conformal quantiles were fit on the 100 training engines only. The NASA
-                test fleet was scored once, at each engine&apos;s final observed cycle.
+              <p className="mt-2.5 max-w-[56ch] text-sm leading-[1.6] text-slate-200 sm:text-[15px]">
+                Regime normalization, rolling features, Optuna tuning, and conformal calibration were fit on the 100
+                training engines only, then scored once on the locked NASA hold-out fleet.
               </p>
 
-              <dl className="mt-4 grid w-full grid-cols-2 gap-1.5 sm:mt-5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-6">
+              {/* 4-card hairline KPI grid */}
+              <dl className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
                 {[
-                  { label: "Hold-out RMSE", value: metrics.holdout_rmse.toFixed(2), sub: "cycles" },
-                  { label: "Hold-out MAE", value: metrics.holdout_mae.toFixed(2), sub: "cycles" },
-                  { label: "R²", value: metrics.holdout_r2.toFixed(3), sub: "variance explained" },
-                  { label: "NASA PHM08", value: metrics.nasa_score.toFixed(1), sub: "sum of penalties" },
                   {
-                    label: "Late rate >10",
-                    value: `${(metrics.late_rate * 100).toFixed(1)}%`,
-                    sub: `${metrics.late_over_threshold} engines`,
+                    label: "Unseen Test Fleet",
+                    value: String(metrics.n_test_engines),
+                    sub: `${metrics.subset} engines`,
                   },
                   {
-                    label: "90% coverage",
-                    value: `${(metrics.interval_coverage * 100).toFixed(1)}%`,
-                    sub: `±${metrics.conformal_q90.toFixed(2)} cycles`,
+                    label: "Hold-out RMSE",
+                    value: metrics.holdout_rmse.toFixed(2),
+                    sub: "cycles error",
+                  },
+                  {
+                    label: "Hold-out MAE",
+                    value: metrics.holdout_mae.toFixed(2),
+                    sub: "cycles mean abs",
+                  },
+                  {
+                    label: "Late Rate >10 cyc",
+                    value: `${(metrics.late_rate * 100).toFixed(1)}%`,
+                    sub: `${metrics.late_over_threshold} of ${metrics.n_test_engines} engines`,
                   },
                 ].map((item) => (
-                  <div key={item.label} className="hairline rounded-xl bg-ink/70 p-2.5 backdrop-blur-sm sm:p-3">
-                    <dt className="text-[10px] uppercase tracking-wider text-slate-400">{item.label}</dt>
-                    <dd className="tnum mt-1 text-lg font-semibold text-white sm:mt-1.5 sm:text-2xl">{item.value}</dd>
-                    <dd className="mt-0.5 text-[10px] text-slate-400 sm:mt-1">{item.sub}</dd>
+                  <div key={item.label} className="surface-card rounded-xl p-3 sm:p-4">
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-300">{item.label}</dt>
+                    <dd className="tnum mt-1.5 text-2xl font-semibold text-white sm:text-3xl">{item.value}</dd>
+                    <dd className="mt-1 text-[11px] text-slate-400">{item.sub}</dd>
                   </div>
                 ))}
               </dl>
 
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-5">
+              {/* Secondary real validation telemetry strip */}
+              <p className="tnum mt-3 rounded-full border border-white/10 bg-void/70 px-4 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-sm">
+                R² {metrics.holdout_r2.toFixed(3)} · NASA Score {metrics.nasa_score.toFixed(1)} · 90% Conformal Band ±
+                {metrics.conformal_q90.toFixed(2)} cyc ({(metrics.interval_coverage * 100).toFixed(1)}% coverage)
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                 <Link
                   href="/console"
-                  className="inline-flex min-h-[44px] items-center rounded-lg bg-sky-300 px-4 text-sm font-semibold text-ink transition-colors hover:bg-sky-200"
+                  className="inline-flex min-h-[44px] items-center rounded-xl bg-amber-400 px-4 text-sm font-semibold text-void transition-colors hover:bg-amber-300"
                 >
                   Open diagnostic console →
                 </Link>
                 <button
                   type="button"
                   onClick={onOpenModelCard}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-white/20 bg-ink/40 px-4 text-sm text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-300/60"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-white/20 bg-void/55 px-4 text-sm text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-400/60"
                 >
                   Model card
                 </button>
@@ -526,31 +628,27 @@ export default function ScrollSections({ metrics, status, error, onRetry, onOpen
                   href={docsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-white/20 bg-ink/40 px-4 text-sm text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-300/60"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-white/20 bg-void/55 px-4 text-sm text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-400/60"
                 >
                   API docs (/docs) ↗
                 </a>
-                {repoUrl ? (
-                  <a
-                    href={repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center rounded-lg border border-white/20 bg-ink/40 px-4 text-sm text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-300/60"
-                  >
-                    GitHub ↗
-                  </a>
-                ) : null}
+                <a
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-white/20 bg-void/55 px-4 text-sm text-slate-100 backdrop-blur-sm transition-colors hover:border-amber-400/60"
+                >
+                  GitHub ↗
+                </a>
               </div>
 
-              <footer className="mt-4 max-w-3xl space-y-1 border-t border-white/10 pt-3 text-[10px] leading-relaxed text-slate-400 sm:mt-6 sm:pt-4 sm:text-[11px]">
-                <p>Data sourced from NASA Prognostics Center of Excellence (C-MAPSS Turbofan Degradation Dataset).</p>
+              <footer className="mt-5 max-w-3xl space-y-1 border-t border-white/10 pt-3.5 text-[11px] leading-relaxed text-slate-300">
                 <p>
-                  Independent research &amp; engineering project — not affiliated with NASA, FAA, or EASA. Not a
-                  certified airworthiness or maintenance-planning tool.
+                  Data sourced from NASA Prognostics Center of Excellence — C-MAPSS Turbofan Engine Degradation
+                  Simulation Dataset (<code>{metrics.subset}</code>).
                 </p>
-                <p className="hidden sm:block">
-                  Model: {metrics.model_display_name}, trained on FD001, {metrics.rul_cap}-cycle piecewise-linear RUL
-                  target, grouped by engine <code>unit_id</code>.
+                <p className="text-slate-400">
+                  Independent research &amp; engineering project — not affiliated with NASA, FAA, or EASA.
                 </p>
               </footer>
             </div>

@@ -9,7 +9,7 @@ import { clamp, damp } from "@/utils/math";
 let activeLenis: Lenis | null = null;
 
 /**
- * Smooth-scrolls the 560vh narration track to a normalised progress value (0..1).
+ * Smooth-scrolls the 600vh narration track to a normalised progress value (0..1).
  * Used by the right-edge Route Rail and the top navigation.
  * Honours prefers-reduced-motion by jumping instantly.
  */
@@ -60,7 +60,7 @@ export default function SmoothScroll() {
     let lastTick = performance.now();
     const dampTick = () => {
       const now = performance.now();
-      const dt = Math.min((now - lastTick) / 1000, 0.05);
+      const dt = Math.min((now - lastTick) / 1000, 0.25);
       lastTick = now;
       if (sceneStore.prefersReducedMotion) {
         sceneStore.smoothProgress = sceneStore.scrollProgress;

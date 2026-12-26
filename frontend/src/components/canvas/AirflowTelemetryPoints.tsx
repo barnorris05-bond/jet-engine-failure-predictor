@@ -7,48 +7,58 @@ import { useFrame } from "@react-three/fiber";
 import { sceneStore } from "@/state/sceneStore";
 import { clamp, lerp } from "@/utils/math";
 
-// Pre-allocated scratch objects (no per-frame allocations).
+// Pre-allocated scratch objects (zero per-frame allocations).
 const _dummy = new THREE.Object3D();
 const _color = new THREE.Color();
 
 type Particle = {
   x: number;
-  radius: number;
+  baseRadius: number;
   angle: number;
   speed: number;
   scale: number;
+  swirlSign: number;
 };
 
-/** Sage-teal at the intake -> aviation amber through the HPC -> thermal coral at the turbine. */
+/**
+ * Sage-teal (#5fa8a3) at intake -> aviation amber (#d99b43) at HPC -> thermal coral (#d95d52) at exhaust.
+ */
 function heatColor(heat: number, out: THREE.Color) {
   if (heat < 0.5) {
     const t = heat / 0.5;
-    out.setRGB(lerp(0.42, 0.85, t), lerp(0.65, 0.62, t), lerp(0.64, 0.36, t));
+    out.setRGB(lerp(0.373, 0.851, t), lerp(0.659, 0.608, t), lerp(0.639, 0.263, t));
   } else {
     const t = (heat - 0.5) / 0.5;
-    out.setRGB(lerp(0.85, 0.85, t), lerp(0.62, 0.38, t), lerp(0.36, 0.33, t));
+    out.setRGB(lerp(0.851, 0.851, t), lerp(0.608, 0.365, t), lerp(0.263, 0.322, t));
   }
+}
+
+/** Convergent-divergent radial envelope matching intake -> HPC core -> exhaust plume. */
+function radialEnvelope(x: number, baseRadius: number): number {
+  const corePinch = Math.exp(-Math.pow((x - 0.35) / 2.2, 2)) * 0.34;
+  return Math.max(0.28, baseRadius * (1 - corePinch));
 }
 
 export default function AirflowTelemetryPoints() {
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
-  // 1,600 desktop particles, scaled to 0.35x on mobile or low-power GPUs.
+  // 1,800 desktop particles, scaled to 600 on mobile (< 768px) or low-core (<= 4) devices.
   const count = useMemo(() => {
-    if (typeof window === "undefined") return 900;
+    if (typeof window === "undefined") return 600;
     const lowPower = (navigator.hardwareConcurrency ?? 8) <= 4;
-    const base = 1600;
-    return window.innerWidth < 768 || lowPower ? Math.round(base * 0.35) : base;
+    const mobile = window.innerWidth < 768;
+    return mobile || lowPower ? 600 : 1800;
   }, []);
 
   const particles = useMemo<Particle[]>(
     () =>
-      Array.from({ length: count }, () => ({
-        x: (Math.random() - 0.5) * 14,
-        radius: 0.35 + Math.random() * 1.45,
+      Array.from({ length: count }, (_, idx) => ({
+        x: (Math.random() - 0.5) * 14.4,
+        baseRadius: 0.36 + Math.random() * 1.44,
         angle: Math.random() * Math.PI * 2,
-        speed: 1.8 + Math.random() * 2.6,
-        scale: 0.018 + Math.random() * 0.028,
+        speed: 2.0 + Math.random() * 2.8,
+        scale: 0.008 + Math.random() * 0.013,
+        swirlSign: idx % 2 === 0 ? 1 : 0.65,
       })),
     [count],
   );
@@ -59,11 +69,12 @@ export default function AirflowTelemetryPoints() {
 
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
-      heatColor(clamp((p.x + 3.5) / 7.5, 0, 1), _color);
+      const r = radialEnvelope(p.x, p.baseRadius);
+      heatColor(clamp((p.x + 2.6) / 5.4, 0, 1), _color);
       mesh.setColorAt(i, _color);
 
-      _dummy.position.set(p.x, Math.cos(p.angle) * p.radius, Math.sin(p.angle) * p.radius);
-      _dummy.scale.set(p.scale * 4.5, p.scale, p.scale);
+      _dummy.position.set(p.x, Math.cos(p.angle) * r, Math.sin(p.angle) * r);
+      _dummy.scale.set(p.scale * 7.5, p.scale, p.scale);
       _dummy.rotation.set(0, 0, 0);
       _dummy.updateMatrix();
       mesh.setMatrixAt(i, _dummy.matrix);
@@ -77,25 +88,34 @@ export default function AirflowTelemetryPoints() {
     const mesh = meshRef.current;
     if (!mesh || sceneStore.prefersReducedMotion) return;
     const dt = Math.min(delta, 0.05);
-    const speedMult = 1 + sceneStore.smoothProgress * 0.9;
+    const velBoost = Math.min(2.6, Math.abs(sceneStore.scrollVelocity) * 0.06);
+    const speedMult = 1 + sceneStore.smoothProgress * 0.85 + velBoost;
+    const swirlSpeed = 0.55 + velBoost * 0.85;
+    const streakFactor = 7.2 + velBoost * 3.0;
 
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
       p.x += p.speed * speedMult * dt;
       if (p.x > 7.2) p.x = -7.2;
+      p.angle += p.swirlSign * swirlSpeed * dt * (p.x > -0.5 ? 1.25 : 0.45);
 
-      _dummy.position.set(p.x, Math.cos(p.angle) * p.radius, Math.sin(p.angle) * p.radius);
-      _dummy.scale.set(p.scale * 4.5, p.scale, p.scale);
+      const r = radialEnvelope(p.x, p.baseRadius);
+      heatColor(clamp((p.x + 2.6) / 5.4, 0, 1), _color);
+      mesh.setColorAt(i, _color);
+
+      _dummy.position.set(p.x, Math.cos(p.angle) * r, Math.sin(p.angle) * r);
+      _dummy.scale.set(p.scale * streakFactor, p.scale, p.scale);
       _dummy.updateMatrix();
       mesh.setMatrixAt(i, _dummy.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   });
 
   return (
     <instancedMesh ref={meshRef} args={[undefined, undefined, count]} position={[0.9, 0, 0]} frustumCulled={false}>
       <boxGeometry args={[1, 1, 1]} />
-      <meshBasicMaterial color="#ffffff" transparent opacity={0.55} toneMapped={false} depthWrite={false} />
+      <meshBasicMaterial color="#ffffff" transparent opacity={0.48} toneMapped={false} depthWrite={false} />
     </instancedMesh>
   );
 }

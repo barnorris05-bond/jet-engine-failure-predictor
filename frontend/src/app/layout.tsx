@@ -5,6 +5,7 @@ import "./globals.css";
 
 const sans = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c1016",
+  themeColor: "#06080b",
   width: "device-width",
   initialScale: 1,
 };
@@ -66,7 +67,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${sans.variable} ${mono.variable} ${serif.variable} min-h-screen bg-ink font-sans text-slate-100 antialiased`}
+        className={`${sans.variable} ${mono.variable} ${serif.variable} min-h-screen bg-ink font-sans text-slate-50 antialiased`}
       >
         {children}
       </body>

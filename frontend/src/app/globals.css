@@ -4,15 +4,29 @@
 
 :root {
   color-scheme: dark;
-  --bg-void: #080b0f;
-  --bg-base: #0c1016;
-  --bg-surface: #11161e;
+
+  /* Core Titanium Surfaces */
+  --bg-void: #06080b;
+  --bg-base: #090c11;
+  --bg-surface: rgba(15, 20, 28, 0.72);
+  --bg-surface-solid: #0f141c;
+  --bg-surface-elevated: rgba(22, 29, 40, 0.82);
+
+  /* Architectural Hairlines */
   --border-subtle: rgba(226, 232, 240, 0.08);
-  --ink-primary: #eef2f6;
-  --ink-secondary: #a8b3c2;
+  --border-strong: rgba(226, 232, 240, 0.16);
+  --border-active: rgba(217, 155, 67, 0.5);
+
+  /* Typography Ink */
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #a6b1c2;
+  --ink-muted: #667488;
+
+  /* Semantic Aerospace Accents (Strictly Functional) */
+  --accent-nominal: #5fa8a3;
   --accent-amber: #d99b43;
-  --accent-critical: #d96055;
-  --accent-steel: #93b4d4;
+  --accent-critical: #d95d52;
+  --accent-steel: #92b4d4;
 }
 
 html {
@@ -22,22 +36,23 @@ html {
 body {
   overflow-x: clip;
   background-color: var(--bg-base);
-  background-image: radial-gradient(120% 80% at 70% 0%, #141b26 0%, var(--bg-base) 45%, var(--bg-void) 100%);
+  background-image:
+    radial-gradient(120% 80% at 72% 0%, #131b27 0%, var(--bg-base) 46%, var(--bg-void) 100%);
   background-attachment: fixed;
   color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle static film grain (<= 0.015). */
+/* Ultra-subtle static film grain (<= 0.015). */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.015;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.014;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .tnum {
@@ -48,43 +63,53 @@ body::after {
   border: 1px solid var(--border-subtle);
 }
 
-.panel {
-  background-color: rgba(17, 22, 30, 0.88);
-  backdrop-filter: blur(10px);
+.hairline-strong {
+  border: 1px solid var(--border-strong);
 }
 
-/* Directional copy scrims: keep narrative copy at WCAG AA over the 3D stage. */
+.panel {
+  background-color: var(--bg-surface-elevated);
+  backdrop-filter: blur(12px);
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+/* Directional copy scrims: keep narrative copy at WCAG AA (>= 4.5:1) over the 3D stage. */
 .scrim-left {
   background: linear-gradient(
     90deg,
-    rgba(8, 11, 15, 0.97) 0%,
-    rgba(12, 16, 22, 0.9) 42%,
-    rgba(12, 16, 22, 0.42) 72%,
-    rgba(12, 16, 22, 0) 100%
+    rgba(6, 8, 11, 0.96) 0%,
+    rgba(9, 12, 17, 0.88) 40%,
+    rgba(9, 12, 17, 0.48) 68%,
+    rgba(6, 8, 11, 0) 100%
   );
 }
 
 .scrim-right {
   background: linear-gradient(
     270deg,
-    rgba(8, 11, 15, 0.97) 0%,
-    rgba(12, 16, 22, 0.9) 42%,
-    rgba(12, 16, 22, 0.42) 72%,
-    rgba(12, 16, 22, 0) 100%
+    rgba(6, 8, 11, 0.96) 0%,
+    rgba(9, 12, 17, 0.88) 42%,
+    rgba(9, 12, 17, 0.48) 70%,
+    rgba(6, 8, 11, 0) 100%
   );
 }
 
 .scrim-center {
   background: radial-gradient(
-    70% 62% at 50% 48%,
-    rgba(8, 11, 15, 0.92) 0%,
-    rgba(8, 11, 15, 0.82) 55%,
-    rgba(8, 11, 15, 0.35) 100%
+    72% 66% at 50% 48%,
+    rgba(6, 8, 11, 0.93) 0%,
+    rgba(9, 12, 17, 0.82) 56%,
+    rgba(6, 8, 11, 0.34) 100%
   );
 }
 
 .scrim-bottom {
-  background: linear-gradient(180deg, rgba(12, 16, 22, 0) 0%, rgba(8, 11, 15, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(6, 8, 11, 0) 0%, rgba(6, 8, 11, 0.96) 100%);
 }
 
 @media (max-width: 767px) {
@@ -92,9 +117,9 @@ body::after {
   .scrim-right {
     background: linear-gradient(
       180deg,
-      rgba(8, 11, 15, 0.92) 0%,
-      rgba(8, 11, 15, 0.88) 55%,
-      rgba(8, 11, 15, 0.95) 100%
+      rgba(6, 8, 11, 0.92) 0%,
+      rgba(9, 12, 17, 0.86) 54%,
+      rgba(6, 8, 11, 0.95) 100%
     );
   }
 }
@@ -129,6 +154,28 @@ body::after {
   transform: translate3d(0, 0, 0);
 }
 
+/* Scroll cue hairline pulse. */
+@keyframes scroll-hairline {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(140%);
+    opacity: 0;
+  }
+}
+
+.scroll-hairline-runner {
+  animation: scroll-hairline 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 /* Aerospace boot preloader. */
 .preloader {
   position: fixed;
@@ -148,9 +195,9 @@ body::after {
 
 /* Right-edge Route Rail active stop. */
 .rail-stop[data-active="true"] .rail-dot {
-  background-color: #d99b43;
+  background-color: var(--accent-amber);
   transform: scale(1.65);
-  box-shadow: 0 0 0 4px rgba(217, 155, 67, 0.16);
+  box-shadow: 0 0 0 4px rgba(217, 155, 67, 0.18);
 }
 
 /* Static SVG turbofan blueprint fallback (non-WebGL / context lost). */
@@ -204,7 +251,7 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(217, 155, 67, 0.75);
+  outline: 2px solid rgba(217, 155, 67, 0.8);
   outline-offset: 2px;
 }
 
