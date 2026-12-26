@@ -15,21 +15,21 @@ type Props = {
 
 const TIER_STYLE: Record<RiskTier, { badge: string; text: string; bar: string; desc: string }> = {
   nominal: {
-    badge: "border-emerald-300/50 bg-emerald-300/10 text-emerald-200",
-    text: "text-emerald-200",
-    bar: "bg-emerald-300",
+    badge: "border-[#2DD4BF]/50 bg-[#2DD4BF]/10 text-emerald-200",
+    text: "text-[#2DD4BF]",
+    bar: "bg-[#2DD4BF]",
     desc: "Routine line monitoring; normal EGT and pressure margins.",
   },
   watchlist: {
-    badge: "border-amber-300/50 bg-amber-300/10 text-amber-200",
-    text: "text-amber-200",
-    bar: "bg-amber-300",
+    badge: "border-[#818CF8]/50 bg-[#818CF8]/10 text-indigo-200",
+    text: "text-[#818CF8]",
+    bar: "bg-[#818CF8]",
     desc: "Elevated thermal/pressure drift; schedule borescope and shop slot.",
   },
   critical: {
-    badge: "border-rose-400/50 bg-rose-400/10 text-rose-200",
-    text: "text-rose-200",
-    bar: "bg-rose-400",
+    badge: "border-[#F43F5E]/50 bg-[#F43F5E]/10 text-rose-200",
+    text: "text-[#F43F5E]",
+    bar: "bg-[#F43F5E]",
     desc: "Imminent failure risk; remove from wing or prioritize overhaul.",
   },
 };
@@ -93,18 +93,18 @@ export default function RulGauge({
       >
         <div className="relative h-4 w-full overflow-hidden rounded-full border border-white/10 bg-white/[0.04]">
           {/* Tier zones */}
-          <div className="absolute inset-y-0 left-0 bg-rose-400/15" style={{ width: `${pct(25)}%` }} />
+          <div className="absolute inset-y-0 left-0 bg-[#F43F5E]/15" style={{ width: `${pct(25)}%` }} />
           <div
-            className="absolute inset-y-0 bg-amber-300/15"
+            className="absolute inset-y-0 bg-[#818CF8]/15"
             style={{ left: `${pct(25)}%`, width: `${pct(60) - pct(25)}%` }}
           />
           <div
-            className="absolute inset-y-0 bg-emerald-300/10"
+            className="absolute inset-y-0 bg-[#2DD4BF]/12"
             style={{ left: `${pct(60)}%`, width: `${100 - pct(60)}%` }}
           />
           {/* Conformal band */}
           <div
-            className="absolute inset-y-0 border-x border-sky-300/70 bg-sky-300/30"
+            className="absolute inset-y-0 border-x border-[#38BDF8]/75 bg-[#38BDF8]/25"
             style={{ left: `${pctLower}%`, width: `${bandWidth}%` }}
           />
           {/* Threshold ticks */}
@@ -131,7 +131,7 @@ export default function RulGauge({
       <div className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
         <div
           className={`rounded-lg border px-3 py-2 ${
-            tier === "nominal" ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-100" : "border-white/10 text-slate-400"
+            tier === "nominal" ? "border-[#2DD4BF]/45 bg-[#2DD4BF]/10 text-emerald-100" : "border-slate-400/15 text-slate-300"
           }`}
         >
           <span className="font-mono font-semibold">NOMINAL · &gt;60</span>
@@ -139,7 +139,7 @@ export default function RulGauge({
         </div>
         <div
           className={`rounded-lg border px-3 py-2 ${
-            tier === "watchlist" ? "border-amber-300/40 bg-amber-300/10 text-amber-100" : "border-white/10 text-slate-400"
+            tier === "watchlist" ? "border-[#818CF8]/45 bg-[#818CF8]/10 text-indigo-100" : "border-slate-400/15 text-slate-300"
           }`}
         >
           <span className="font-mono font-semibold">WATCHLIST · 25–60</span>
@@ -147,7 +147,7 @@ export default function RulGauge({
         </div>
         <div
           className={`rounded-lg border px-3 py-2 ${
-            tier === "critical" ? "border-rose-400/40 bg-rose-400/10 text-rose-100" : "border-white/10 text-slate-400"
+            tier === "critical" ? "border-[#F43F5E]/45 bg-[#F43F5E]/10 text-rose-100" : "border-slate-400/15 text-slate-300"
           }`}
         >
           <span className="font-mono font-semibold">CRITICAL · ≤25</span>

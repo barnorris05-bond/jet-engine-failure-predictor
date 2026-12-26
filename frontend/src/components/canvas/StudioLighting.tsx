@@ -6,8 +6,13 @@ import { useFrame, useThree } from "@react-three/fiber";
 
 import { sceneStore } from "@/state/sceneStore";
 
+// Pre-allocated combustor pointLight ramp: Electric Cobalt (#818CF8) -> Signal Rose (#F43F5E).
+const COBALT_LIGHT = new THREE.Color("#818CF8");
+const ROSE_LIGHT = new THREE.Color("#F43F5E");
+
 /**
- * 3-point aerospace PBR studio rig + procedural PMREM lightformer environment.
+ * 3-point aerospace PBR studio rig + procedural PMREM lightformer environment
+ * tuned to Mach Ice & Electric Cobalt.
  * Zero external HDR fetches; all temporary PMREM resources are disposed on unmount.
  */
 export default function StudioLighting() {
@@ -20,7 +25,7 @@ export default function StudioLighting() {
     pmrem.compileEquirectangularShader();
 
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color("#05070b");
+    envScene.background = new THREE.Color("#040812");
 
     const disposables: Array<{ dispose: () => void }> = [];
 
@@ -46,16 +51,16 @@ export default function StudioLighting() {
       disposables.push(geo, mat);
     };
 
-    // Overhead cool titanium softbox strip for crisp blade specular streaks
-    addLightformer([0, 7.5, 1.5], [Math.PI / 2, 0, 0], [16, 2.2, 1], "#dce9f7", 3.4);
+    // Overhead ice-white studio strip for bright specular blade streaks
+    addLightformer([0, 7.5, 1.5], [Math.PI / 2, 0, 0], [16, 2.2, 1], "#F1F5F9", 3.6);
     // Front-right key strip matching directional key light
-    addLightformer([7.5, 3.2, 6.2], [0, -Math.PI * 0.34, 0], [3.5, 8.5, 1], "#e6f0fa", 3.0);
-    // Rear-left aviation amber rim strip for turbine edge highlights
-    addLightformer([-7.2, -2.0, -5.2], [0, Math.PI * 0.72, 0], [11, 2.6, 1], "#d99b43", 2.8);
-    // Subtle lower steel bounce so undersides remain legible
-    addLightformer([0, -7.0, 2.5], [-Math.PI / 2, 0, 0], [14, 3.0, 1], "#354962", 1.1);
-    // Warm core accent reflection strip
-    addLightformer([1.8, 0.4, -6.5], [0, 0, 0], [5.5, 1.6, 1], "#d95d52", 1.8);
+    addLightformer([7.5, 3.2, 6.2], [0, -Math.PI * 0.34, 0], [3.5, 8.5, 1], "#dce9f7", 3.2);
+    // Rear-left Mach cyan rim strip for crisp edge reflections
+    addLightformer([-7.2, -2.0, -5.2], [0, Math.PI * 0.72, 0], [11, 2.6, 1], "#38BDF8", 3.0);
+    // Subtle lower Electric Cobalt bounce so undersides stay crisp
+    addLightformer([0, -7.0, 2.5], [-Math.PI / 2, 0, 0], [14, 3.0, 1], "#818CF8", 1.5);
+    // Aft cobalt-rose core reflection accent
+    addLightformer([1.8, 0.4, -6.5], [0, 0, 0], [5.5, 1.6, 1], "#818CF8", 1.7);
 
     const envRT = pmrem.fromScene(envScene, 0.04);
     const previousEnv = scene.environment;
@@ -77,22 +82,24 @@ export default function StudioLighting() {
     const light = combustorLightRef.current;
     if (!light) return;
     const p = sceneStore.smoothProgress;
-    const pulse = sceneStore.prefersReducedMotion ? 0 : Math.sin(clock.getElapsedTime() * 2.1) * 0.28;
-    light.intensity = 2.4 + pulse + p * 1.4;
+    const pulse = sceneStore.prefersReducedMotion ? 0 : Math.sin(clock.getElapsedTime() * 2.1) * 0.3;
+    light.intensity = 2.6 + pulse + p * 1.4;
+    light.color.lerpColors(COBALT_LIGHT, ROSE_LIGHT, Math.min(1, Math.max(0, p * 1.25)));
   });
 
   return (
     <>
-      <hemisphereLight args={["#b6cce3", "#10141c", 0.55]} />
-      <directionalLight position={[8, 6, 7]} intensity={2.2} color="#dce9f7" />
-      <directionalLight position={[-6, -3, -5]} intensity={1.1} color="#d99b43" />
+      <hemisphereLight args={["#dce9f7", "#0B1324", 0.58]} />
+      <directionalLight position={[8, 6, 7]} intensity={2.3} color="#dce9f7" />
+      <directionalLight position={[-6, -3, -5]} intensity={1.35} color="#38BDF8" />
+      <directionalLight position={[-4, 4, -6]} intensity={0.75} color="#818CF8" />
       <pointLight
         ref={combustorLightRef}
         position={[1.55, 0, 0]}
-        intensity={2.4}
+        intensity={2.6}
         distance={6}
         decay={2}
-        color="#d96055"
+        color="#818CF8"
       />
     </>
   );

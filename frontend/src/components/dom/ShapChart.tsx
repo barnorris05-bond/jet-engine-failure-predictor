@@ -45,9 +45,9 @@ export default function ShapChart({ baseValue, predictedRul, contributions, simu
         </div>
       </div>
 
-      <div className="tnum mt-5 flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400">
-        <span>← lowers RUL (risk · coral)</span>
-        <span>raises RUL (healthy · sage) →</span>
+      <div className="tnum mt-5 flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-300">
+        <span>← lowers RUL (risk · signal rose)</span>
+        <span>raises RUL (healthy · cryo teal) →</span>
       </div>
 
       <ul className="mt-2 space-y-1.5">
@@ -69,11 +69,11 @@ export default function ShapChart({ baseValue, predictedRul, contributions, simu
               <div className="relative h-3 rounded-sm bg-white/[0.04]">
                 <span aria-hidden="true" className="absolute inset-y-[-3px] left-1/2 w-px bg-white/25" />
                 <span
-                  className={`absolute inset-y-0 rounded-sm ${isRisk ? "bg-rose-400/85" : "bg-emerald-300/85"}`}
+                  className={`absolute inset-y-0 rounded-sm ${isRisk ? "bg-[#F43F5E]/85" : "bg-[#2DD4BF]/85"}`}
                   style={{ left: `${left}%`, width: `${Math.max(widthPct, 0.4)}%` }}
                 />
               </div>
-              <div className={`tnum text-right text-sm ${isRisk ? "text-rose-200" : "text-emerald-200"}`}>
+              <div className={`tnum text-right text-sm ${isRisk ? "text-rose-300" : "text-[#2DD4BF]"}`}>
                 {item.shap_delta >= 0 ? "+" : ""}
                 {item.shap_delta.toFixed(2)}
               </div>

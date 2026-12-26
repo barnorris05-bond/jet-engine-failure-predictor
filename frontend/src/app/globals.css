@@ -5,28 +5,28 @@
 :root {
   color-scheme: dark;
 
-  /* Core Titanium Surfaces */
-  --bg-void: #06080b;
-  --bg-base: #090c11;
-  --bg-surface: rgba(15, 20, 28, 0.72);
-  --bg-surface-solid: #0f141c;
-  --bg-surface-elevated: rgba(22, 29, 40, 0.82);
+  /* Mach Ice & Electric Cobalt Surfaces */
+  --bg-void: #040812;
+  --bg-base: #040812;
+  --bg-surface: rgba(11, 19, 36, 0.76);
+  --bg-surface-solid: #0B1324;
+  --bg-surface-elevated: rgba(11, 19, 36, 0.9);
 
-  /* Architectural Hairlines */
-  --border-subtle: rgba(226, 232, 240, 0.08);
-  --border-strong: rgba(226, 232, 240, 0.16);
-  --border-active: rgba(217, 155, 67, 0.5);
+  /* Cool Slate Architectural Hairlines */
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-active: rgba(56, 189, 248, 0.55);
 
   /* Typography Ink */
-  --ink-primary: #f1f5f9;
-  --ink-secondary: #a6b1c2;
-  --ink-muted: #667488;
+  --ink-primary: #F1F5F9;
+  --ink-secondary: #94A3B8;
+  --ink-muted: #64748B;
 
-  /* Semantic Aerospace Accents (Strictly Functional) */
-  --accent-nominal: #5fa8a3;
-  --accent-amber: #d99b43;
-  --accent-critical: #d95d52;
-  --accent-steel: #92b4d4;
+  /* Semantic Avionics Accents */
+  --accent-mach: #38BDF8;
+  --accent-cobalt: #818CF8;
+  --accent-cryo: #2DD4BF;
+  --accent-signal: #F43F5E;
 }
 
 html {
@@ -35,16 +35,16 @@ html {
 
 body {
   overflow-x: clip;
-  background-color: var(--bg-base);
+  background-color: var(--bg-void);
   background-image:
-    radial-gradient(120% 80% at 72% 0%, #131b27 0%, var(--bg-base) 46%, var(--bg-void) 100%);
+    radial-gradient(120% 80% at 72% 0%, #0d1a33 0%, #060c1b 46%, var(--bg-void) 100%);
   background-attachment: fixed;
   color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Ultra-subtle static film grain (<= 0.015). */
+/* Ultra-subtle static film grain (0.014). */
 body::after {
   content: "";
   position: fixed;
@@ -82,34 +82,34 @@ body::after {
 .scrim-left {
   background: linear-gradient(
     90deg,
-    rgba(6, 8, 11, 0.96) 0%,
-    rgba(9, 12, 17, 0.88) 40%,
-    rgba(9, 12, 17, 0.48) 68%,
-    rgba(6, 8, 11, 0) 100%
+    rgba(4, 8, 18, 0.94) 0%,
+    rgba(4, 8, 18, 0.86) 40%,
+    rgba(4, 8, 18, 0.45) 68%,
+    rgba(4, 8, 18, 0) 100%
   );
 }
 
 .scrim-right {
   background: linear-gradient(
     270deg,
-    rgba(6, 8, 11, 0.96) 0%,
-    rgba(9, 12, 17, 0.88) 42%,
-    rgba(9, 12, 17, 0.48) 70%,
-    rgba(6, 8, 11, 0) 100%
+    rgba(4, 8, 18, 0.94) 0%,
+    rgba(4, 8, 18, 0.86) 42%,
+    rgba(4, 8, 18, 0.45) 70%,
+    rgba(4, 8, 18, 0) 100%
   );
 }
 
 .scrim-center {
   background: radial-gradient(
     72% 66% at 50% 48%,
-    rgba(6, 8, 11, 0.93) 0%,
-    rgba(9, 12, 17, 0.82) 56%,
-    rgba(6, 8, 11, 0.34) 100%
+    rgba(4, 8, 18, 0.92) 0%,
+    rgba(4, 8, 18, 0.82) 56%,
+    rgba(4, 8, 18, 0.34) 100%
   );
 }
 
 .scrim-bottom {
-  background: linear-gradient(180deg, rgba(6, 8, 11, 0) 0%, rgba(6, 8, 11, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(4, 8, 18, 0) 0%, rgba(4, 8, 18, 0.95) 100%);
 }
 
 @media (max-width: 767px) {
@@ -117,9 +117,9 @@ body::after {
   .scrim-right {
     background: linear-gradient(
       180deg,
-      rgba(6, 8, 11, 0.92) 0%,
-      rgba(9, 12, 17, 0.86) 54%,
-      rgba(6, 8, 11, 0.95) 100%
+      rgba(4, 8, 18, 0.92) 0%,
+      rgba(4, 8, 18, 0.86) 54%,
+      rgba(4, 8, 18, 0.95) 100%
     );
   }
 }
@@ -195,9 +195,9 @@ body::after {
 
 /* Right-edge Route Rail active stop. */
 .rail-stop[data-active="true"] .rail-dot {
-  background-color: var(--accent-amber);
+  background-color: var(--accent-mach);
   transform: scale(1.65);
-  box-shadow: 0 0 0 4px rgba(217, 155, 67, 0.18);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
 }
 
 /* Static SVG turbofan blueprint fallback (non-WebGL / context lost). */
@@ -235,7 +235,7 @@ html.lenis body {
 }
 
 input[type="range"] {
-  accent-color: var(--accent-amber);
+  accent-color: var(--accent-mach);
   height: 1.5rem;
   width: 100%;
   cursor: pointer;
@@ -251,13 +251,13 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(217, 155, 67, 0.8);
+  outline: 2px solid #38BDF8;
   outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(217, 155, 67, 0.35);
-  color: #ffffff;
+  background: rgba(56, 189, 248, 0.3);
+  color: #F1F5F9;
 }
 
 .no-scrollbar::-webkit-scrollbar {

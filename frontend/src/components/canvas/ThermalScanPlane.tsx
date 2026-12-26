@@ -8,8 +8,9 @@ import { sceneStore } from "@/state/sceneStore";
 import { clamp, lerp, smoothstep } from "@/utils/math";
 
 // HDR linear colours (> 1.0) so only the scan ring passes the selective Bloom threshold.
-const SCAN_RING_COLOR = new THREE.Color(2.5, 0.72, 0.36);
-const SCAN_HALO_COLOR = new THREE.Color(1.4, 0.92, 0.38);
+// Mach Cyan primary inspection ring (#38BDF8) + Signal Rose hot-zone outer edge (#F43F5E).
+const SCAN_RING_COLOR = new THREE.Color(0.38, 1.55, 2.35);
+const SCAN_HOT_EDGE_COLOR = new THREE.Color(2.25, 0.34, 0.62);
 
 /**
  * Scroll-swept precision thermal X-ray inspection plane.
@@ -41,12 +42,12 @@ export default function ThermalScanPlane() {
     group.position.x = x;
 
     ringMat.opacity = opacity * 0.95;
-    outerRingMat.opacity = opacity * 0.55;
-    discMat.opacity = opacity * 0.09;
+    outerRingMat.opacity = opacity * 0.78;
+    discMat.opacity = opacity * 0.08;
     group.visible = opacity > 0.01;
 
     if (scanLight) {
-      scanLight.intensity = opacity * 6.5;
+      scanLight.intensity = opacity * 6.8;
     }
   });
 
@@ -65,10 +66,10 @@ export default function ThermalScanPlane() {
         />
       </mesh>
       <mesh rotation={[0, Math.PI / 2, 0]}>
-        <ringGeometry args={[2.06, 2.09, 72]} />
+        <ringGeometry args={[2.04, 2.08, 72]} />
         <meshBasicMaterial
           ref={outerRingMatRef}
-          color={SCAN_HALO_COLOR}
+          color={SCAN_HOT_EDGE_COLOR}
           transparent
           opacity={0}
           side={THREE.DoubleSide}
@@ -89,7 +90,7 @@ export default function ThermalScanPlane() {
           blending={THREE.AdditiveBlending}
         />
       </mesh>
-      <pointLight ref={scanLightRef} position={[0, 0, 0.8]} intensity={0} distance={4.2} decay={2} color="#ff7a5c" />
+      <pointLight ref={scanLightRef} position={[0, 0, 0.8]} intensity={0} distance={4.4} decay={2} color="#38BDF8" />
     </group>
   );
 }

@@ -51,41 +51,41 @@ function StaticTurbofanFallback() {
       <svg viewBox="0 0 960 540" className="h-full w-full max-w-[1160px] opacity-80" fill="none">
         <defs>
           <radialGradient id="turbine-fallback-glow" cx="56%" cy="50%" r="48%">
-            <stop offset="0%" stopColor="#d99b43" stopOpacity="0.18" />
-            <stop offset="55%" stopColor="#92b4d4" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#06080b" stopOpacity="0" />
+            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.18" />
+            <stop offset="55%" stopColor="#818CF8" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#040812" stopOpacity="0" />
           </radialGradient>
         </defs>
         <ellipse cx="520" cy="270" rx="400" ry="220" fill="url(#turbine-fallback-glow)" />
         {/* Axial centerline */}
-        <line x1="90" y1="270" x2="870" y2="270" stroke="#92b4d4" strokeOpacity="0.32" strokeWidth="1.5" strokeDasharray="6 6" />
+        <line x1="90" y1="270" x2="870" y2="270" stroke="#94A3B8" strokeOpacity="0.32" strokeWidth="1.5" strokeDasharray="6 6" />
         {/* Nacelle cutaway outline */}
-        <path d="M 240 120 Q 520 96 760 155" stroke="#92b4d4" strokeOpacity="0.35" strokeWidth="1.6" />
-        <path d="M 240 420 Q 520 444 760 385" stroke="#92b4d4" strokeOpacity="0.35" strokeWidth="1.6" />
+        <path d="M 240 120 Q 520 96 760 155" stroke="#94A3B8" strokeOpacity="0.35" strokeWidth="1.6" />
+        <path d="M 240 420 Q 520 444 760 385" stroke="#94A3B8" strokeOpacity="0.35" strokeWidth="1.6" />
         {/* Rotating fan disc */}
         <g className="turbine-fallback-spin">
-          <circle cx="520" cy="270" r="154" stroke="#92b4d4" strokeOpacity="0.45" strokeWidth="1.4" />
-          <circle cx="520" cy="270" r="118" stroke="#92b4d4" strokeOpacity="0.22" strokeWidth="1" />
-          <circle cx="520" cy="270" r="78" stroke="#d99b43" strokeOpacity="0.55" strokeWidth="1.2" />
-          <circle cx="520" cy="270" r="44" stroke="#d95d52" strokeOpacity="0.5" strokeWidth="1.1" />
+          <circle cx="520" cy="270" r="154" stroke="#94A3B8" strokeOpacity="0.45" strokeWidth="1.4" />
+          <circle cx="520" cy="270" r="118" stroke="#94A3B8" strokeOpacity="0.22" strokeWidth="1" />
+          <circle cx="520" cy="270" r="78" stroke="#38BDF8" strokeOpacity="0.55" strokeWidth="1.2" />
+          <circle cx="520" cy="270" r="44" stroke="#F43F5E" strokeOpacity="0.5" strokeWidth="1.1" />
           {Array.from({ length: 22 }, (_, i) => {
             const a = (i / 22) * Math.PI * 2;
-            const amber = i % 7 === 0;
+            const accent = i % 7 === 0;
             return (
               <path
                 key={i}
                 d={`M ${520 + Math.cos(a) * 38} ${270 + Math.sin(a) * 38} Q ${520 + Math.cos(a + 0.16) * 96} ${
                   270 + Math.sin(a + 0.16) * 96
                 } ${520 + Math.cos(a + 0.34) * 154} ${270 + Math.sin(a + 0.34) * 154}`}
-                stroke={amber ? "#d99b43" : "#92b4d4"}
-                strokeOpacity={amber ? 0.62 : 0.3}
+                stroke={accent ? "#38BDF8" : "#94A3B8"}
+                strokeOpacity={accent ? 0.62 : 0.3}
                 strokeWidth="1.3"
               />
             );
           })}
         </g>
-        <circle cx="520" cy="270" r="24" fill="#090c11" stroke="#d99b43" strokeOpacity="0.78" strokeWidth="1.4" />
-        <circle cx="520" cy="270" r="5" fill="#d99b43" />
+        <circle cx="520" cy="270" r="24" fill="#040812" stroke="#38BDF8" strokeOpacity="0.78" strokeWidth="1.4" />
+        <circle cx="520" cy="270" r="5" fill="#38BDF8" />
       </svg>
     </div>
   );

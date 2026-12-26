@@ -267,9 +267,9 @@ export default function EngineConsole({ backend }: Props) {
   return (
     <div>
       <div className="mb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-sky-300">FD001 · Real-time RUL inference &amp; TreeSHAP</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">Engine Console</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#38BDF8]">FD001 · Real-time RUL inference &amp; TreeSHAP</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-[#F1F5F9] sm:text-3xl">Engine Console</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-300">
           Adjust a real engine snapshot or scrub through a hold-out engine&apos;s history. Each forecast updates with a
           90% conformal interval, maintenance tier and per-sensor TreeSHAP attribution.
         </p>
@@ -278,7 +278,7 @@ export default function EngineConsole({ backend }: Props) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT COLUMN — telemetry input & presets */}
         <aside className="space-y-4 lg:col-span-5">
-          <section className="hairline rounded-xl bg-white/[0.02] p-5" aria-labelledby="preset-heading">
+          <section className="surface-card rounded-xl p-5" aria-labelledby="preset-heading">
             <div className="flex items-center justify-between gap-2">
               <h2 id="preset-heading" className="text-base font-semibold text-white">
                 Telemetry input
@@ -301,8 +301,8 @@ export default function EngineConsole({ backend }: Props) {
                     aria-pressed={active}
                     className={`min-h-[44px] rounded-lg border px-2 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? "border-sky-300/70 bg-sky-300/15 text-white"
-                        : "border-white/10 text-slate-300 hover:border-white/25 hover:text-white"
+                        ? "border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F1F5F9]"
+                        : "border-slate-400/20 text-slate-300 hover:border-slate-400/40 hover:text-[#F1F5F9]"
                     }`}
                   >
                     {preset.label}
@@ -317,7 +317,7 @@ export default function EngineConsole({ backend }: Props) {
             </p>
           </section>
 
-          <section className="hairline rounded-xl bg-white/[0.02] p-5" aria-labelledby="scrubber-heading">
+          <section className="surface-card rounded-xl p-5" aria-labelledby="scrubber-heading">
             <h2 id="scrubber-heading" className="text-base font-semibold text-white">
               Flight cycle scrubber
             </h2>
@@ -345,7 +345,7 @@ export default function EngineConsole({ backend }: Props) {
                 type="button"
                 onClick={() => loadTrajectory(selectedEngine)}
                 disabled={trajectoryLoading}
-                className="min-h-[44px] rounded-md border border-sky-300/50 px-3 text-sm font-medium text-sky-100 transition-colors hover:bg-sky-300/10 disabled:opacity-60"
+                className="min-h-[44px] rounded-md border border-[#38BDF8]/55 px-3 text-sm font-medium text-sky-100 transition-colors hover:bg-[#38BDF8]/15 disabled:opacity-60"
               >
                 {trajectoryLoading
                   ? "Loading…"
@@ -397,26 +397,26 @@ export default function EngineConsole({ backend }: Props) {
             )}
           </section>
 
-          <section className="hairline rounded-xl bg-white/[0.02] p-5" aria-labelledby="sensors-heading">
+          <section className="surface-card rounded-xl p-5" aria-labelledby="sensors-heading">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="sensors-heading" className="text-base font-semibold text-white">
+              <h2 id="sensors-heading" className="text-base font-semibold text-[#F1F5F9]">
                 Sensor channels
               </h2>
               <button
                 type="button"
                 onClick={() => applyPreset("nominal")}
-                className="min-h-[44px] rounded-md border border-white/15 px-3 text-xs text-slate-200 transition-colors hover:border-sky-300/60"
+                className="min-h-[44px] rounded-md border border-slate-400/25 px-3 text-xs text-slate-200 transition-colors hover:border-[#38BDF8]/65"
               >
                 Reset to nominal
               </button>
             </div>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-slate-300">
               Grouped by turbofan subsystem. Values update the live forecast automatically.
             </p>
             <div className="mt-4 space-y-5">
               {SUBSYSTEM_GROUPS.map((group) => (
                 <fieldset key={group}>
-                  <legend className="text-xs font-semibold uppercase tracking-wider text-sky-300">
+                  <legend className="text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
                     {GROUP_LABELS[group]}
                   </legend>
                   <div className="mt-2 space-y-3">
@@ -469,10 +469,10 @@ export default function EngineConsole({ backend }: Props) {
             <div
               role="status"
               aria-live="polite"
-              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-3 text-sm text-sky-100"
             >
               <span className="flex items-start gap-2">
-                <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-300" />
+                <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#38BDF8]" />
                 <span>
                   Waking inference server… Render free-tier cold starts can take up to 60 seconds. A local preview is
                   shown until the model responds.
@@ -481,7 +481,7 @@ export default function EngineConsole({ backend }: Props) {
               <button
                 type="button"
                 onClick={backend.retry}
-                className="min-h-[44px] rounded-md border border-amber-300/50 px-3 text-sm text-amber-50 transition-colors hover:bg-amber-300/10"
+                className="min-h-[44px] rounded-md border border-[#38BDF8]/50 px-3 text-sm text-sky-100 transition-colors hover:bg-[#38BDF8]/15"
               >
                 Retry now
               </button>
@@ -490,7 +490,7 @@ export default function EngineConsole({ backend }: Props) {
           {backend.status === "offline" ? (
             <div
               role="status"
-              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-sm text-rose-100"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-4 py-3 text-sm text-rose-100"
             >
               <span>
                 <span className="font-mono text-xs font-semibold">[SIMULATED_TELEMETRY]</span> Inference server
@@ -502,18 +502,18 @@ export default function EngineConsole({ backend }: Props) {
               <button
                 type="button"
                 onClick={backend.retry}
-                className="min-h-[44px] rounded-md border border-rose-300/50 px-3 text-sm text-rose-50 transition-colors hover:bg-rose-300/10"
+                className="min-h-[44px] rounded-md border border-[#F43F5E]/50 px-3 text-sm text-rose-50 transition-colors hover:bg-[#F43F5E]/15"
               >
                 Retry connection
               </button>
             </div>
           ) : null}
 
-          <div className="hairline rounded-xl bg-white/[0.02]">
+          <div className="surface-card rounded-xl">
             <div
               role="tablist"
               aria-label="Diagnostic views"
-              className="no-scrollbar flex gap-1 overflow-x-auto border-b border-white/10 p-2"
+              className="no-scrollbar flex gap-1 overflow-x-auto border-b border-slate-400/15 p-2"
             >
               {TABS.map((item) => (
                 <button
@@ -525,7 +525,7 @@ export default function EngineConsole({ backend }: Props) {
                   aria-controls={`panel-${item.key}`}
                   onClick={() => setTab(item.key)}
                   className={`min-h-[44px] shrink-0 rounded-lg px-3 text-sm font-medium transition-colors ${
-                    tab === item.key ? "bg-sky-300/15 text-white" : "text-slate-300 hover:text-white"
+                    tab === item.key ? "bg-[#38BDF8]/15 text-[#F1F5F9]" : "text-slate-300 hover:text-[#F1F5F9]"
                   }`}
                 >
                   {item.label}
@@ -554,20 +554,20 @@ export default function EngineConsole({ backend }: Props) {
                       simulated={isSimulated}
                     />
 
-                    <section className="hairline rounded-xl bg-white/[0.02] p-5" aria-labelledby="drivers-heading">
-                      <h3 id="drivers-heading" className="text-sm font-semibold text-white">
+                    <section className="surface-card rounded-xl p-5" aria-labelledby="drivers-heading">
+                      <h3 id="drivers-heading" className="text-sm font-semibold text-[#F1F5F9]">
                         Top 3 driving subsystems
                       </h3>
                       <div className="mt-3 grid gap-3 sm:grid-cols-3">
                         {displayPrediction.top_drivers.map((driver) => (
-                          <div key={driver.sensor_key} className="hairline rounded-lg bg-white/[0.02] p-3">
-                            <p className="font-mono text-xs text-sky-200">
+                          <div key={driver.sensor_key} className="hairline rounded-lg bg-[#040812]/50 p-3">
+                            <p className="font-mono text-xs text-[#38BDF8]">
                               {driver.sensor_key} · {driver.label}
                             </p>
-                            <p className="mt-1 text-sm font-medium text-white">{driver.subsystem}</p>
+                            <p className="mt-1 text-sm font-medium text-[#F1F5F9]">{driver.subsystem}</p>
                             <p
                               className={`tnum mt-2 text-lg font-semibold ${
-                                driver.shap_delta < 0 ? "text-rose-200" : "text-emerald-200"
+                                driver.shap_delta < 0 ? "text-rose-300" : "text-emerald-300"
                               }`}
                             >
                               {driver.shap_delta >= 0 ? "+" : ""}

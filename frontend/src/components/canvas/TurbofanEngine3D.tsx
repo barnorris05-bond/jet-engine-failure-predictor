@@ -45,12 +45,12 @@ const BLADE_STAGES: Record<0 | 1 | 2 | 4 | 5, BladeStageSpec> = {
     rootTwist: 0.86,
     tipTwist: 0.28,
     sweepX: 0.11,
-    color: "#92b4d4",
-    metalness: 0.9,
-    roughness: 0.22,
+    color: "#cbd5e1",
+    metalness: 0.92,
+    roughness: 0.18,
     spinFactor: 0.58,
     statorCount: 24,
-    statorColor: "#6e86a0",
+    statorColor: "#64748b",
   },
   1: {
     id: "lpc",
@@ -65,12 +65,12 @@ const BLADE_STAGES: Record<0 | 1 | 2 | 4 | 5, BladeStageSpec> = {
     rootTwist: 0.78,
     tipTwist: 0.36,
     sweepX: 0.04,
-    color: "#7b9ab8",
-    metalness: 0.88,
-    roughness: 0.24,
+    color: "#94a3b8",
+    metalness: 0.9,
+    roughness: 0.2,
     spinFactor: 0.88,
     statorCount: 28,
-    statorColor: "#5c7088",
+    statorColor: "#475569",
   },
   2: {
     id: "hpc",
@@ -85,14 +85,14 @@ const BLADE_STAGES: Record<0 | 1 | 2 | 4 | 5, BladeStageSpec> = {
     rootTwist: 0.74,
     tipTwist: 0.4,
     sweepX: 0.02,
-    color: "#d99b43",
-    metalness: 0.88,
-    roughness: 0.22,
-    emissive: "#d99b43",
-    emissiveIntensity: 0.22,
+    color: "#e2e8f0",
+    metalness: 0.92,
+    roughness: 0.18,
+    emissive: "#38BDF8",
+    emissiveIntensity: 0.18,
     spinFactor: 1.34,
     statorCount: 32,
-    statorColor: "#9c7848",
+    statorColor: "#6366f1",
   },
   4: {
     id: "hpt",
@@ -107,14 +107,14 @@ const BLADE_STAGES: Record<0 | 1 | 2 | 4 | 5, BladeStageSpec> = {
     rootTwist: -0.68,
     tipTwist: -0.36,
     sweepX: -0.02,
-    color: "#d99b43",
-    metalness: 0.86,
-    roughness: 0.26,
-    emissive: "#c96f3b",
-    emissiveIntensity: 0.28,
+    color: "#818CF8",
+    metalness: 0.88,
+    roughness: 0.22,
+    emissive: "#818CF8",
+    emissiveIntensity: 0.24,
     spinFactor: 1.34,
     statorCount: 26,
-    statorColor: "#8f6545",
+    statorColor: "#4f46e5",
   },
   5: {
     id: "lpt",
@@ -129,12 +129,12 @@ const BLADE_STAGES: Record<0 | 1 | 2 | 4 | 5, BladeStageSpec> = {
     rootTwist: -0.74,
     tipTwist: -0.32,
     sweepX: -0.03,
-    color: "#5fa8a3",
-    metalness: 0.86,
-    roughness: 0.25,
+    color: "#2DD4BF",
+    metalness: 0.88,
+    roughness: 0.22,
     spinFactor: 0.74,
     statorCount: 24,
-    statorColor: "#487472",
+    statorColor: "#0d9488",
   },
 };
 
@@ -184,8 +184,7 @@ function createTwistedAirfoilBladeGeometry(
 
     for (let j = 0; j < ringVerts; j += 1) {
       const theta = (j / ringVerts) * Math.PI * 2;
-      // NACA-style teardrop airfoil: rounded leading edge, tapered trailing edge + slight camber.
-      const s = 0.5 * (1 - Math.cos(theta)); // 0 at leading edge -> 1 at trailing edge
+      const s = 0.5 * (1 - Math.cos(theta));
       const side = Math.sin(theta) >= 0 ? 1 : -1;
       const halfT =
         5 *
@@ -217,7 +216,6 @@ function createTwistedAirfoilBladeGeometry(
     }
   }
 
-  // Cap blade tip cleanly.
   const tipCenterIdx = positions.length / 3;
   const tipSweep = Math.sin(Math.PI) * sweepX;
   positions.push(tipSweep, span, 0);
@@ -236,7 +234,7 @@ function createTwistedAirfoilBladeGeometry(
   return geo;
 }
 
-/** Procedural canvas texture for the aerodynamic spinner cone with painted spiral balance stripe. */
+/** Procedural canvas texture for the aerodynamic spinner cone with painted Mach Cyan spiral balance stripe. */
 function createSpinnerStripeTexture(): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement("canvas");
@@ -246,14 +244,14 @@ function createSpinnerStripeTexture(): THREE.CanvasTexture {
 
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 0, size);
-    grad.addColorStop(0, "#3d4859");
-    grad.addColorStop(0.55, "#212936");
-    grad.addColorStop(1, "#161c26");
+    grad.addColorStop(0, "#334155");
+    grad.addColorStop(0.55, "#1e293b");
+    grad.addColorStop(1, "#0B1324");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
     // Subtle machined lathe brushing bands
-    ctx.strokeStyle = "rgba(226, 232, 240, 0.05)";
+    ctx.strokeStyle = "rgba(241, 245, 249, 0.06)";
     ctx.lineWidth = 1.5;
     for (let y = 8; y < size; y += 12) {
       ctx.beginPath();
@@ -262,8 +260,8 @@ function createSpinnerStripeTexture(): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    // Crisp spiral balance stripe (drawn diagonally across wrap-around UV space)
-    ctx.strokeStyle = "#f1f5f9";
+    // Crisp Mach Cyan spiral balance stripe
+    ctx.strokeStyle = "#38BDF8";
     ctx.lineWidth = 22;
     ctx.lineCap = "round";
     for (let offset = -size; offset <= size; offset += size) {
@@ -329,7 +327,7 @@ function createChevronNozzleGeometry(): THREE.BufferGeometry {
     const xBase = v * 0.85;
     for (let s = 0; s < segs; s += 1) {
       const theta = (s / segs) * Math.PI * 2;
-      const chevronWave = Math.abs(((theta * petals) / (Math.PI * 2)) % 1 - 0.5) * 2; // 0..1 sawtooth
+      const chevronWave = Math.abs(((theta * petals) / (Math.PI * 2)) % 1 - 0.5) * 2;
       const x = xBase - (v > 0.45 ? (1 - chevronWave) * (v - 0.45) * 0.52 : 0);
       const radius = lerp(1.44, 1.06, v) + (v > 0.5 ? (chevronWave - 0.5) * 0.04 * v : 0);
       positions.push(x, Math.cos(theta) * radius, Math.sin(theta) * radius);
@@ -394,6 +392,7 @@ const COMBUSTOR_VERTEX = /* glsl */ `
   }
 `;
 
+// Mach cyan (#38BDF8) -> Electric cobalt (#818CF8) -> Signal rose (#F43F5E) plasma core.
 const COMBUSTOR_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uHeat;
@@ -404,13 +403,16 @@ const COMBUSTOR_FRAGMENT = /* glsl */ `
   void main() {
     float angular = sin(vUv.x * 37.699 + uTime * 2.8) * 0.5 + 0.5;
     float axial = sin(vUv.y * 12.566 - uTime * 4.2) * 0.5 + 0.5;
-    float shimmer = 0.55 + 0.45 * (angular * 0.65 + axial * 0.35);
+    float shimmer = 0.56 + 0.44 * (angular * 0.65 + axial * 0.35);
 
-    vec3 idleAmber = vec3(1.45, 0.78, 0.26);
-    vec3 hotCoral  = vec3(2.25, 0.54, 0.36);
-    vec3 plasma    = mix(idleAmber, hotCoral, uHeat) * shimmer;
+    vec3 machCyan   = vec3(0.32, 1.15, 1.55);
+    vec3 elecCobalt = vec3(0.76, 0.82, 1.65);
+    vec3 signalRose = vec3(1.95, 0.38, 0.62);
 
-    float fresnel = 0.65 + 0.35 * abs(vNormal.z);
+    vec3 midTone = mix(machCyan, elecCobalt, smoothstep(0.0, 0.55, uHeat));
+    vec3 plasma  = mix(midTone, signalRose, smoothstep(0.4, 1.0, uHeat)) * shimmer;
+
+    float fresnel = 0.68 + 0.32 * abs(vNormal.z);
     gl_FragColor = vec4(plasma * fresnel, uOpacity * (0.72 + 0.28 * shimmer));
   }
 `;
@@ -476,19 +478,19 @@ function AxialBladeStage({ spec, bladeGeo, statorGeo, setStageRef, setRotorRef, 
       {/* Secondary aft shroud ring */}
       <mesh rotation={[0, Math.PI / 2, 0]} position={[0.24, 0, 0]}>
         <torusGeometry args={[spec.outerRadius * 0.96, 0.014, 10, 48]} />
-        <meshStandardMaterial color={spec.statorColor} metalness={0.84} roughness={0.3} transparent opacity={0.7} />
+        <meshStandardMaterial color={spec.statorColor} metalness={0.86} roughness={0.26} transparent opacity={0.72} />
       </mesh>
 
       {/* Stationary stator guide vanes */}
       <instancedMesh ref={statorsRef} args={[statorGeo, undefined, spec.statorCount]} frustumCulled={false}>
-        <meshStandardMaterial color={spec.statorColor} metalness={0.82} roughness={0.32} />
+        <meshStandardMaterial color={spec.statorColor} metalness={0.84} roughness={0.28} />
       </instancedMesh>
 
       {/* Rotating hub drum + twisted airfoil blades */}
       <group ref={setRotorRef}>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[spec.hubRadius, spec.hubRadius * 0.94, 0.36, 32]} />
-          <meshStandardMaterial color="#2a3444" metalness={0.88} roughness={0.28} />
+          <meshStandardMaterial color="#1e293b" metalness={0.9} roughness={0.24} />
         </mesh>
 
         <instancedMesh ref={bladesRef} args={[bladeGeo, undefined, spec.blades]} frustumCulled={false}>
@@ -639,7 +641,6 @@ export default function TurbofanEngine3D() {
     const reduced = sceneStore.prefersReducedMotion;
     const elapsed = clock.getElapsedTime();
 
-    // Explode smoothly during Act 02 (0.18 -> 0.45), hold through Act 03, partially reconverge in Act 04.
     const explodeIn = smoothstep(0.18, 0.45, p);
     const settleOut = smoothstep(0.76, 0.96, p) * 0.68;
     const spread = Math.max(0, explodeIn - settleOut);
@@ -655,7 +656,6 @@ export default function TurbofanEngine3D() {
       root.updateMatrixWorld();
     }
 
-    // Update each of the 6 axial stages + projected 2D callout pins.
     const stageIndices: Array<0 | 1 | 2 | 4 | 5> = [0, 1, 2, 4, 5];
     for (let i = 0; i < stageIndices.length; i += 1) {
       const idx = stageIndices[i];
@@ -670,23 +670,19 @@ export default function TurbofanEngine3D() {
       }
     }
 
-    // Combustor (index 3)
     const combustorGroup = stageRefs.current[3];
     if (combustorGroup) {
       combustorGroup.position.x = STAGE_ANCHORS[3].baseX + STAGE_ANCHORS[3].explodeOffset * spread;
     }
 
-    // Chevron exhaust nozzle moves with LPT (index 5)
     if (nozzleRef.current) {
       nozzleRef.current.position.x = BLADE_STAGES[5].baseX + BLADE_STAGES[5].explodeOffset * spread + 0.34;
     }
 
-    // Combustor plasma shader uniforms
     combustorMaterial.uniforms.uTime.value = reduced ? 0.5 : elapsed;
     combustorMaterial.uniforms.uHeat.value = smoothstep(0.15, 0.72, p);
     combustorMaterial.uniforms.uOpacity.value = 0.78 + smoothstep(0.35, 0.68, p) * 0.22;
 
-    // Cutaway outer nacelle opens/fades as stages explode so core stages & guide rails read cleanly.
     if (nacelleMatRef.current) {
       const targetOpacity = 0.88 * (1 - smoothstep(0.18, 0.44, spread) * 0.86);
       nacelleMatRef.current.opacity = targetOpacity;
@@ -695,13 +691,12 @@ export default function TurbofanEngine3D() {
       }
     }
 
-    // Axial guide rails fade in only during exploded Acts 02-03.
+    // Axial guide rails fade in subtly in ice-blue (#38BDF8) during exploded Acts 02-03.
     if (railsMatRef.current) {
       const railVis = smoothstep(0.14, 0.45, spread) * (1 - smoothstep(0.76, 0.92, p));
-      railsMatRef.current.opacity = railVis * 0.58;
+      railsMatRef.current.opacity = railVis * 0.42;
     }
 
-    // Project 3D stage anchor coordinates to 2D viewport pixels for engineering callout pins.
     const showPins = !sceneStore.isMobile && spread > 0.35 && p > 0.25 && p < 0.76;
     for (let i = 0; i < STAGE_CALLOUTS.length; i += 1) {
       const pin = sceneStore.stagePins[i];
@@ -729,22 +724,22 @@ export default function TurbofanEngine3D() {
       {/* Central machined titanium main shaft */}
       <mesh rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.14, 0.14, 10.6, 28]} />
-        <meshStandardMaterial color="#3c485a" metalness={0.9} roughness={0.26} />
+        <meshStandardMaterial color="#334155" metalness={0.92} roughness={0.22} />
       </mesh>
 
-      {/* Axial alignment guide rails (visible only during Act 02-03 explosion) */}
+      {/* Axial alignment guide rails (ice-blue #38BDF8 during Act 02-03 explosion) */}
       <lineSegments geometry={geometries.guideRailsGeo}>
-        <lineBasicMaterial ref={railsMatRef} color="#92b4d4" transparent opacity={0} depthWrite={false} />
+        <lineBasicMaterial ref={railsMatRef} color="#38BDF8" transparent opacity={0} depthWrite={false} />
       </lineSegments>
 
-      {/* Cutaway 240-deg ribbed nacelle casing */}
+      {/* Cutaway 240-deg cold navy-gunmetal ribbed nacelle casing */}
       <group ref={nacelleGroupRef}>
         <mesh geometry={geometries.nacelleGeo} rotation={[0, 0, -Math.PI / 2]}>
           <meshStandardMaterial
             ref={nacelleMatRef}
-            color="#354152"
-            metalness={0.78}
-            roughness={0.32}
+            color="#0f172a"
+            metalness={0.82}
+            roughness={0.28}
             transparent
             opacity={0.88}
             side={THREE.DoubleSide}
@@ -752,22 +747,22 @@ export default function TurbofanEngine3D() {
           />
         </mesh>
 
-        {/* Machined titanium intake lip ring */}
+        {/* Machined intake lip ring */}
         <mesh position={[-2.96, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
           <torusGeometry args={[1.98, 0.055, 16, 64]} />
-          <meshStandardMaterial color="#92b4d4" metalness={0.92} roughness={0.18} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.94} roughness={0.16} />
         </mesh>
 
         {/* Structural cutaway flange ribs */}
         {[-2.2, -1.0, 0.4, 1.8].map((rx, idx) => (
           <mesh key={rx} position={[rx, 0, 0]} rotation={[Math.PI * 0.42, Math.PI / 2, 0]}>
             <torusGeometry args={[2.11 - idx * 0.09, 0.024, 10, 48, Math.PI * 1.35]} />
-            <meshStandardMaterial color="#7d90a8" metalness={0.85} roughness={0.25} />
+            <meshStandardMaterial color={idx === 2 ? "#818CF8" : "#64748b"} metalness={0.88} roughness={0.24} />
           </mesh>
         ))}
       </group>
 
-      {/* Stage 0: Intake Fan + Aerodynamic Spinner Cone with Spiral Balance Stripe */}
+      {/* Stage 0: Intake Fan + Aerodynamic Spinner Cone with Mach Cyan Spiral Balance Stripe */}
       <AxialBladeStage
         spec={BLADE_STAGES[0]}
         bladeGeo={geometries.stageBladeGeos[0]}
@@ -781,11 +776,11 @@ export default function TurbofanEngine3D() {
         extraChildren={
           <group position={[-0.14, 0, 0]}>
             <mesh geometry={geometries.spinnerGeo} rotation={[0, 0, Math.PI / 2]}>
-              <meshStandardMaterial map={geometries.spinnerTex} metalness={0.62} roughness={0.28} />
+              <meshStandardMaterial map={geometries.spinnerTex} metalness={0.65} roughness={0.24} />
             </mesh>
             <mesh position={[-0.96, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
               <torusGeometry args={[0.04, 0.012, 8, 24]} />
-              <meshStandardMaterial color="#92b4d4" metalness={0.92} roughness={0.18} />
+              <meshStandardMaterial color="#38BDF8" metalness={0.9} roughness={0.18} />
             </mesh>
           </group>
         }
@@ -817,7 +812,7 @@ export default function TurbofanEngine3D() {
         }}
       />
 
-      {/* Stage 3: Annular Combustor with GLSL pulsing plasma core */}
+      {/* Stage 3: Annular Combustor with Mach Cyan -> Electric Cobalt -> Signal Rose plasma core */}
       <group
         ref={(el) => {
           stageRefs.current[3] = el;
@@ -826,22 +821,28 @@ export default function TurbofanEngine3D() {
       >
         <mesh rotation={[0, Math.PI / 2, 0]}>
           <torusGeometry args={[1.0, 0.032, 14, 64]} />
-          <meshStandardMaterial color="#d95d52" emissive="#d95d52" emissiveIntensity={0.35} metalness={0.82} roughness={0.28} />
+          <meshStandardMaterial
+            color="#F43F5E"
+            emissive="#F43F5E"
+            emissiveIntensity={0.35}
+            metalness={0.85}
+            roughness={0.24}
+          />
         </mesh>
 
         {/* Annular flame liner shroud */}
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.88, 0.88, 0.56, 36, 1, true, Math.PI * 0.4, Math.PI * 1.4]} />
-          <meshStandardMaterial color="#3b2b2b" metalness={0.82} roughness={0.34} side={THREE.DoubleSide} />
+          <meshStandardMaterial color="#1e293b" metalness={0.86} roughness={0.28} side={THREE.DoubleSide} />
         </mesh>
 
         {/* 16 fuel injector swirl nozzles */}
         <instancedMesh ref={fuelSwirlRef} args={[undefined, undefined, 16]} frustumCulled={false}>
           <cylinderGeometry args={[0.045, 0.065, 0.16, 10]} />
-          <meshStandardMaterial color="#d99b43" metalness={0.88} roughness={0.24} />
+          <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.2} />
         </instancedMesh>
 
-        {/* Volumetric-feel GLSL plasma core */}
+        {/* GLSL plasma core */}
         <mesh rotation={[0, 0, Math.PI / 2]} material={combustorMaterial}>
           <cylinderGeometry args={[0.74, 0.78, 0.62, 48, 4, true]} />
         </mesh>
@@ -879,11 +880,11 @@ export default function TurbofanEngine3D() {
       {/* Scalloped Chevron Exhaust Mixer Nozzle + Exhaust Tailcone */}
       <group ref={nozzleRef} position={[BLADE_STAGES[5].baseX + 0.34, 0, 0]}>
         <mesh geometry={geometries.chevronGeo}>
-          <meshStandardMaterial color="#4a5e6d" metalness={0.88} roughness={0.24} side={THREE.DoubleSide} />
+          <meshStandardMaterial color="#1e293b" metalness={0.9} roughness={0.22} side={THREE.DoubleSide} />
         </mesh>
         <mesh position={[0.42, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
           <coneGeometry args={[0.4, 1.05, 32]} />
-          <meshStandardMaterial color="#2f3a47" metalness={0.88} roughness={0.26} />
+          <meshStandardMaterial color="#0f172a" metalness={0.9} roughness={0.24} />
         </mesh>
       </group>
     </group>

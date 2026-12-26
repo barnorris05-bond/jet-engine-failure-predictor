@@ -35,14 +35,14 @@ export const STAGE_CALLOUTS: ReadonlyArray<{
   code: string;
   sensor: string;
   label: string;
-  accent: "steel" | "amber" | "coral" | "nominal";
+  accent: "mach" | "cobalt" | "signal" | "cryo";
 }> = [
-  { id: "fan", code: "FAN", sensor: "s_8 Nf · s_15 BPR", label: "Intake Fan", accent: "steel" },
-  { id: "lpc", code: "LPC", sensor: "s_2 T24", label: "Low-Pressure Compressor", accent: "steel" },
-  { id: "hpc", code: "HPC", sensor: "s_11 Ps30 · s_3 T30", label: "High-Pressure Compressor", accent: "amber" },
-  { id: "combustor", code: "CORE", sensor: "s_12 phi", label: "Annular Combustor", accent: "coral" },
-  { id: "hpt", code: "HPT", sensor: "s_20 W31", label: "High-Pressure Turbine", accent: "amber" },
-  { id: "lpt", code: "LPT", sensor: "s_4 T50 · s_21 W32", label: "Low-Pressure Turbine", accent: "nominal" },
+  { id: "fan", code: "FAN", sensor: "s_8 Nf · s_15 BPR", label: "Intake Fan", accent: "mach" },
+  { id: "lpc", code: "LPC", sensor: "s_2 T24", label: "Low-Pressure Compressor", accent: "cobalt" },
+  { id: "hpc", code: "HPC", sensor: "s_11 Ps30 · s_3 T30", label: "High-Pressure Compressor", accent: "mach" },
+  { id: "combustor", code: "CORE", sensor: "s_12 phi", label: "Annular Combustor", accent: "signal" },
+  { id: "hpt", code: "HPT", sensor: "s_20 W31", label: "High-Pressure Turbine", accent: "cobalt" },
+  { id: "lpt", code: "LPT", sensor: "s_4 T50 · s_21 W32", label: "Low-Pressure Turbine", accent: "cryo" },
 ];
 
 export const sceneStore: SceneStore = {

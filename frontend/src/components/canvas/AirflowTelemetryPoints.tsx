@@ -21,15 +21,18 @@ type Particle = {
 };
 
 /**
- * Sage-teal (#5fa8a3) at intake -> aviation amber (#d99b43) at HPC -> thermal coral (#d95d52) at exhaust.
+ * Cryo Teal / Mach Cyan (#2DD4BF / #38BDF8) at intake -> Electric Cobalt (#818CF8) at core -> Signal Rose (#F43F5E) at exhaust.
  */
 function heatColor(heat: number, out: THREE.Color) {
-  if (heat < 0.5) {
-    const t = heat / 0.5;
-    out.setRGB(lerp(0.373, 0.851, t), lerp(0.659, 0.608, t), lerp(0.639, 0.263, t));
+  if (heat < 0.35) {
+    const t = heat / 0.35;
+    out.setRGB(lerp(0.176, 0.22, t), lerp(0.831, 0.741, t), lerp(0.749, 0.973, t));
+  } else if (heat < 0.7) {
+    const t = (heat - 0.35) / 0.35;
+    out.setRGB(lerp(0.22, 0.506, t), lerp(0.741, 0.549, t), lerp(0.973, 0.973, t));
   } else {
-    const t = (heat - 0.5) / 0.5;
-    out.setRGB(lerp(0.851, 0.851, t), lerp(0.608, 0.365, t), lerp(0.263, 0.322, t));
+    const t = (heat - 0.7) / 0.3;
+    out.setRGB(lerp(0.506, 0.957, t), lerp(0.549, 0.247, t), lerp(0.973, 0.369, t));
   }
 }
 

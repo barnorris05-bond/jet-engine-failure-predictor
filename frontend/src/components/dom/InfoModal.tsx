@@ -88,8 +88,8 @@ export default function InfoModal({ open, onClose, metrics, health, status }: Pr
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-sky-300">Model Card</p>
-            <h2 id="model-card-title" className="mt-1 text-xl font-semibold text-white sm:text-2xl">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#38BDF8]">Model Card</p>
+            <h2 id="model-card-title" className="mt-1 text-xl font-semibold text-[#F1F5F9] sm:text-2xl">
               {metrics.model_display_name}
             </h2>
             <p className="mt-1 text-sm text-slate-300">
@@ -100,7 +100,7 @@ export default function InfoModal({ open, onClose, metrics, health, status }: Pr
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-white/15 px-3 text-sm text-slate-200 transition-colors hover:border-sky-300/60 hover:text-white"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-slate-400/25 px-3 text-sm text-slate-200 transition-colors hover:border-[#38BDF8]/65 hover:text-[#F1F5F9]"
             aria-label="Close model card"
           >
             Close ✕
@@ -186,11 +186,11 @@ export default function InfoModal({ open, onClose, metrics, health, status }: Pr
                 {[first, second, ...rest].filter(Boolean).map((row) => (
                   <tr
                     key={row.model}
-                    className={`border-b border-white/5 ${row.is_selected ? "bg-sky-400/10 text-white" : "text-slate-300"}`}
+                    className={`border-b border-slate-400/10 ${row.is_selected ? "bg-[#38BDF8]/10 text-[#F1F5F9]" : "text-slate-300"}`}
                   >
                     <th scope="row" className="py-2 pr-3 font-medium">
                       {row.display_name}
-                      {row.is_selected ? <span className="ml-1 text-sky-300">●</span> : null}
+                      {row.is_selected ? <span className="ml-1 text-[#38BDF8]">●</span> : null}
                     </th>
                     <td className="py-2 pr-3 text-right">{formatNumber(row.cv_rmse)}</td>
                     <td className="py-2 pr-3 text-right">{formatNumber(row.holdout_rmse)}</td>

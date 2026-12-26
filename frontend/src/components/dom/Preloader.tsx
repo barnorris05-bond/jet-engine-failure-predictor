@@ -84,14 +84,14 @@ export default function Preloader() {
       aria-label="Loading the 3D turbofan scene"
     >
       <div className="flex flex-col items-center gap-4 px-6 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.32em] text-amber-300">
-          TURBOFAN <span className="text-slate-400">{"//"}</span> PHM
+        <p className="font-mono text-xs uppercase tracking-[0.32em] text-[#38BDF8]">
+          TURBOFAN <span className="text-slate-300">{"//"}</span> PHM
         </p>
-        <p className="font-serif text-3xl italic text-white sm:text-4xl">Warming the turbine stage</p>
-        <div className="mt-2 h-px w-56 overflow-hidden bg-white/10 sm:w-72">
-          <div ref={barRef} className="h-full origin-left bg-amber-400" style={{ transform: "scaleX(0)" }} />
+        <p className="font-serif text-3xl italic text-[#F1F5F9] sm:text-4xl">Warming the turbine stage</p>
+        <div className="mt-2 h-px w-56 overflow-hidden bg-slate-400/20 sm:w-72">
+          <div ref={barRef} className="h-full origin-left bg-[#38BDF8]" style={{ transform: "scaleX(0)" }} />
         </div>
-        <p className="tnum font-mono text-[11px] tracking-[0.2em] text-slate-400">
+        <p className="tnum font-mono text-[11px] tracking-[0.2em] text-slate-300">
           COMPILING SHADERS · <span ref={pctRef}>000%</span>
         </p>
       </div>

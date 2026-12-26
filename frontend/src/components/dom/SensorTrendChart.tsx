@@ -94,11 +94,11 @@ export default function SensorTrendChart({ current, baseline, trajectory = null 
   }, [lineData]);
 
   return (
-    <section aria-label="Sensor trends" className="hairline rounded-xl bg-white/[0.02] p-5 sm:p-6">
-      <h2 className="text-base font-semibold text-white">Sensor drift vs healthy baseline</h2>
-      <p className="mt-1 text-sm text-slate-400">
+    <section aria-label="Sensor trends" className="surface-card rounded-xl p-5 sm:p-6">
+      <h2 className="text-base font-semibold text-[#F1F5F9]">Sensor drift vs healthy baseline</h2>
+      <p className="mt-1 text-sm text-slate-300">
         Signed percent change from the healthy baseline in each channel&apos;s degradation direction. Channels past
-        their drift threshold are highlighted in ochre (drift) and coral (severe drift).
+        their drift threshold are highlighted in Mach cyan (drift) and signal rose (severe drift).
       </p>
 
       <ul className="mt-4 space-y-1.5">
@@ -108,14 +108,12 @@ export default function SensorTrendChart({ current, baseline, trajectory = null 
           const left = negative ? 50 - widthPct : 50;
           const barColor =
             severity === "severe"
-              ? "bg-rose-400"
+              ? "bg-[#F43F5E]"
               : severity === "drift"
-                ? "bg-amber-400"
-                : pct >= 0
-                  ? "bg-sky-300/70"
-                  : "bg-sky-300/70";
+                ? "bg-[#38BDF8]"
+                : "bg-[#818CF8]/75";
           const textColor =
-            severity === "severe" ? "text-rose-200" : severity === "drift" ? "text-amber-200" : "text-slate-300";
+            severity === "severe" ? "text-rose-300" : severity === "drift" ? "text-[#38BDF8]" : "text-slate-300";
           return (
             <li
               key={sensor.key}
@@ -212,14 +210,14 @@ export default function SensorTrendChart({ current, baseline, trajectory = null 
                     x2={chart.x(chart.marker.cycle)}
                     y1={chart.padT}
                     y2={chart.H - chart.padB}
-                    stroke="rgba(251,191,36,0.65)"
+                    stroke="rgba(56, 189, 248, 0.7)"
                     strokeDasharray="4 3"
                     strokeWidth={1}
                   />
-                  <circle cx={chart.x(chart.marker.cycle)} cy={chart.y(chart.marker.pct)} r={4} fill="#d99b43" stroke="#0c1016" strokeWidth={1.5} />
+                  <circle cx={chart.x(chart.marker.cycle)} cy={chart.y(chart.marker.pct)} r={4.5} fill="#38BDF8" stroke="#040812" strokeWidth={1.5} />
                 </>
               ) : null}
-              <path d={chart.path} fill="none" stroke="#93b4d4" strokeWidth={1.8} strokeLinejoin="round" />
+              <path d={chart.path} fill="none" stroke="#818CF8" strokeWidth={2} strokeLinejoin="round" />
             </svg>
             <p className="tnum mt-1 text-[11px] text-slate-400">
               {selectedKey} · {lineData.sensor.subsystem} · baseline (first 10 cycles) ={" "}
